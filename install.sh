@@ -333,7 +333,7 @@ if [[ ! -f "${DATA_DIR}/xray_config.json" ]]; then
     {
       "tag": "VMESS-WS",
       "listen": "127.0.0.1",
-      "port": 10001,
+      "port": 11000,
       "protocol": "vmess",
       "settings": {
         "clients": []
@@ -349,7 +349,7 @@ if [[ ! -f "${DATA_DIR}/xray_config.json" ]]; then
     {
       "tag": "TROJAN-WS",
       "listen": "127.0.0.1",
-      "port": 10002,
+      "port": 12000,
       "protocol": "trojan",
       "settings": {
         "clients": []
@@ -632,7 +632,7 @@ server {
     }
 
     location /vmess {
-        proxy_pass http://127.0.0.1:10001;
+        proxy_pass http://127.0.0.1:11000;
         proxy_http_version 1.1;
         proxy_set_header Upgrade \$http_upgrade;
         proxy_set_header Connection "upgrade";
@@ -642,7 +642,7 @@ server {
     }
 
     location /trojan {
-        proxy_pass http://127.0.0.1:10002;
+        proxy_pass http://127.0.0.1:12000;
         proxy_http_version 1.1;
         proxy_set_header Upgrade \$http_upgrade;
         proxy_set_header Connection "upgrade";
@@ -689,7 +689,7 @@ server {
     }
 
     location /vmess {
-        proxy_pass http://127.0.0.1:10001;
+        proxy_pass http://127.0.0.1:11000;
         proxy_http_version 1.1;
         proxy_set_header Upgrade \$http_upgrade;
         proxy_set_header Connection "upgrade";
@@ -699,7 +699,7 @@ server {
     }
 
     location /trojan {
-        proxy_pass http://127.0.0.1:10002;
+        proxy_pass http://127.0.0.1:12000;
         proxy_http_version 1.1;
         proxy_set_header Upgrade \$http_upgrade;
         proxy_set_header Connection "upgrade";
