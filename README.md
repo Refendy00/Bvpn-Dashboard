@@ -1,12 +1,65 @@
-# Bvpn Dashboard & Panel
+<div align="center">
 
-Bvpn is a self-hosted VPN panel for managing **Xray** (VLESS, VMess, Trojan) and **SSH / SSH-WebSocket** accounts from one unified bilingual (ID/EN) dashboard.
+<img src="app/dashboard/public/statics/favicon/android-chrome-192x192.png" alt="Bvpn Logo" width="96" height="96" />
 
-## Quick Install (Ubuntu 22.04/24.04 & Debian 12+)
+# Bvpn Dashboard
+
+**All-in-One Self-Hosted VPN Panel for Xray (VMess · VLESS · Trojan) & SSH-WS over Port 80 / 443**
+
+[![Version](https://img.shields.io/badge/version-v1.0.1-5865F2?style=for-the-badge)](https://github.com/Refendy00/Bvpn-Dashboard/releases)
+[![Docker Hub](https://img.shields.io/badge/Docker%20Hub-anjayaheli%2Fbvpn--dashboard-2496ED?style=for-the-badge&logo=docker&logoColor=white)](https://hub.docker.com/r/anjayaheli/bvpn-dashboard)
+[![Platform](https://img.shields.io/badge/OS-Ubuntu%20%7C%20Debian-4EDEA3?style=for-the-badge&logo=linux&logoColor=141824)](#quick-install)
+[![License](https://img.shields.io/badge/License-AGPL--3.0-blue?style=for-the-badge)](LICENSE)
+
+*Clean, fast, mobile-friendly, bilingual (**ID / EN**), and built specifically for reliable **Port 80 & 443** WebSocket tunneling behind Nginx + Cloudflare.*
+
+</div>
+
+---
+
+## Preview
+
+<p align="center">
+  <strong>Unified Users Dashboard (Xray + SSH-WS)</strong><br/><br/>
+  <img src="docs/screenshots/dashboard.jpg" alt="Bvpn Users Dashboard" width="100%" />
+</p>
+
+<p align="center">
+  <strong>Live VPS Monitor &amp; Tunneling Health</strong><br/><br/>
+  <img src="docs/screenshots/monitor.jpg" alt="Bvpn VPS Monitor" width="100%" />
+</p>
+
+---
+
+## Why Bvpn?
+
+Instead of bloating the server with dozens of rarely used protocols and random ports, **Bvpn** focuses 100% on the four protocols that matter most in production — **VMess, VLESS, Trojan, and SSH-WS** — cleanly routed behind **Nginx on Port 80 & 443**:
+
+| Capability | What You Get |
+|---|---|
+| **Unified Xray + SSH-WS** | Create and manage **VMess**, **VLESS**, **Trojan**, and **SSH / SSH-WS** accounts in a single panel with shared quotas, expiry dates, status controls, and per-user usage graphs. |
+| **Port 80 & 443 Native** | All WebSocket tunnels share standard web ports (`:80` / `:443`) behind Nginx — fully compatible with **Cloudflare CDN**, SNI, v2rayNG, HTTP Custom, and DarkTunnel. *(Plus built-in Raw SSH `:143` & UDPGW `7000-7999`.)* |
+| **Lightweight Go SSH Sidecar** | Powered by a dedicated static Go binary (`bvpn-ssh`) with direct SQLite sync — real-time **Max IP & auto-cooldown**, live online session viewer, 1-click Kick, and Web UI banner editor. |
+| **1-Click Domain & SSL + Auto-Sync** | Separate public domains for Panel, SSH, and each Xray Inbound with automated **Let's Encrypt** issuance & renewal. Saving/rolling back **Xray Config** or **Restoring Backups** automatically syncs Nginx routes and SQLite in-place. |
+| **Live VPS Telemetry (`Monitor`)** | Real-time 240° open-arc dials for **CPU, RAM, Storage, and Network Speed**, host OS/ISP/IP info, and clickable Tunneling health cards (`Xray`, `SSH`, `Nginx & SSL`, `Users & Cooldown`). |
+| **Backup, Restore & Telegram Bot** | Automated daily local backups, browser upload-restore, and Telegram alerts (ZIP backup delivery, service down/recovery alerts, expiring & 90%-quota user warnings). |
+| **Modern Bilingual UI** | Crisp **Dark & Light** themes, **Indonesian / English** switcher, responsive mobile layout, and built-in **Change Admin Password** modal. |
+
+---
+
+## Quick Install
+
+Supported OS: **Ubuntu 22.04 / 24.04** and **Debian 12+** (`amd64` & `arm64`).
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/Refendy00/Bvpn-Dashboard/main/install.sh -o /tmp/bvpn-install.sh && sudo bash /tmp/bvpn-install.sh
 ```
+
+During installation, you only enter:
+1. **Panel Domain** *(e.g. `panel.yourdomain.com`)*
+2. **SSH-WS Domain** *(optional — press Enter to share the panel domain)*
+3. **SSL Email** *(optional — for Let's Encrypt notifications)*
+4. **Admin Username & Password** *(custom username required; press Enter on password to auto-generate a strong 16-character password)*
 
 ### Non-Interactive Install
 
@@ -15,51 +68,49 @@ curl -fsSL https://raw.githubusercontent.com/Refendy00/Bvpn-Dashboard/main/insta
   --domain panel.yourdomain.com \
   --ssh-domain ssh.yourdomain.com \
   --email admin@yourdomain.com \
-  --admin-user admin \
+  --admin-user myadmin \
   --non-interactive
 ```
 
-*(Add `--build-local` to build the Docker image and Go SSH binary locally instead of pulling prebuilt artifacts.)*
+*(Pass `--build-local` to build the Docker image and Go binary directly on the VPS instead of pulling prebuilt multi-arch releases.)*
+
+---
 
 ## Management CLI (`bvpn`)
 
 ```bash
-bvpn status                 # Check panel, SSH, Nginx helper, and Nginx status
-bvpn up | down | restart    # Start, stop, or restart all services
-bvpn logs [panel|ssh|helper|nginx]
-bvpn backup                 # Create compressed backup of /var/lib/bvpn
-bvpn update                 # Pull latest GHCR image & bvpn-ssh binary
-bvpn cli admin create --sudo
-bvpn uninstall              # Cleanly remove services & stack
+bvpn status                       # Check Panel, SSH, Nginx Helper & Nginx status
+bvpn up | down | restart [target] # Start, stop, or restart services (all|panel|ssh|helper|nginx)
+bvpn logs [panel|ssh|helper|nginx]# Stream live service logs
+bvpn backup                       # Create compressed backup of /var/lib/bvpn
+bvpn update                       # Pull latest Docker Hub image & bvpn-ssh binary
+bvpn cli <args...>                # Run bvpn-cli inside the panel container
+bvpn uninstall                    # Cleanly remove services and stack
 ```
 
-## Directory Layout
+---
 
-- **`/opt/bvpn/`** — `docker-compose.yml`, `.env*` (`chmod 600`), `bin/bvpn-ssh`, `nginx-helper/bvpn_nginx_helper.py`
-- **`/var/lib/bvpn/`** — persistent data (`db.sqlite3`, `xray_config.json`, `ssh/`, `certs/`, `backups/`, `nginx-helper/`, `telegram.json`)
-- **`/usr/local/bin/bvpn`** — host management CLI wrapper
-- **`/etc/letsencrypt/`** — Certbot SSL certificates (auto-renewed)
-
-## Architecture
+## Architecture & Directory Layout
 
 ```text
-Internet :80/:443
-        |
-      Nginx + Certbot
-        +-- Bvpn Panel (Docker, FastAPI + React) 127.0.0.1:8000
-        |     `-- Xray Core (:10000 / :10001 / :10002)
-        +-- Bvpn SSH Sidecar (Go) 127.0.0.1:8880 (WS) / :143 (Raw) / UDPGW 7000-7999
-        `-- Bvpn Nginx Helper (systemd, hardened) 127.0.0.1:2020
+Internet :80 / :443
+        │
+     Nginx + Certbot (Let's Encrypt)
+        ├── Bvpn Panel (Docker — FastAPI + React)    127.0.0.1:8000
+        │     └── Xray Core (VLESS/VMess/Trojan WS)  127.0.0.1:10001-10003
+        ├── Bvpn SSH Sidecar (Go — systemd)          127.0.0.1:8880 (WS) · :143 (Raw) · UDPGW 7000-7999
+        └── Bvpn Nginx Helper (Python — systemd)     127.0.0.1:2020
 ```
 
-## Features
+| Path | Purpose |
+|---|---|
+| `/opt/bvpn/` | `docker-compose.yml`, `.env*` (`chmod 600`), `bin/bvpn-ssh`, `nginx-helper/bvpn_nginx_helper.py` |
+| `/var/lib/bvpn/` | Persistent state: `db.sqlite3`, `xray_config.json`, `ssh/`, `certs/`, `backups/`, `domain-manager.json`, `telegram.json` |
+| `/usr/local/bin/bvpn` | Host management CLI wrapper |
+| `/etc/letsencrypt/` | Managed Let's Encrypt SSL certificates |
 
-- Unified **Dashboard** with real-time statistics, Xray + SSH user creation, quota limits, expiry, and IP cooldown controls
-- **Servers → Monitor**: live VPS telemetry (CPU, RAM, Storage, Speed open-arc dials, ISP/IP, Tunneling health)
-- **Servers → Xray Server & SSH Server**: live online sessions, IP cooldown/unblock, inbound & host management, banner editor
-- **Network → Domain & SSL**: public domain routing, Certbot SSL issuance/renewal, Node Settings & Nodes Usage trend charts
-- **System**: Core Settings (Overview, Xray JSON Config, Live Logs), local Backup & Restore, Telegram Bot alerts
+---
 
 ## License & Attribution
 
-Bvpn is distributed under the GNU Affero General Public License v3.0. See [`LICENSE`](LICENSE) and [`NOTICE.md`](NOTICE.md).
+Bvpn is distributed under the **GNU Affero General Public License v3.0**. See [`LICENSE`](LICENSE) and [`NOTICE.md`](NOTICE.md) for full license terms and upstream attribution.
