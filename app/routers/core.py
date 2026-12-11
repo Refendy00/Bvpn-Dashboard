@@ -6,7 +6,10 @@ import commentjson
 from fastapi import APIRouter, Depends, HTTPException, WebSocket
 from starlette.websockets import WebSocketDisconnect
 
+import logging
 from app import xray
+from app.db import GetDB
+from app.utils.domain_manager import ensure_nginx_routes
 from app.db import Session, get_db
 from app.models.admin import Admin
 from app.models.core import (
@@ -140,6 +143,11 @@ def _apply_config(payload: dict) -> dict:
             xray.operations.restart_node(node_id, startup_config)
 
     xray.hosts.update()
+    try:
+        with GetDB() as db:
+            ensure_nginx_routes(db, xray)
+    except Exception as err:
+        logging.getLogger(__name__).warning("Auto-sync Nginx after Xray config update skipped/failed: %s", err)
     return payload
 
 

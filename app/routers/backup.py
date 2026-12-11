@@ -1,5 +1,7 @@
 import json
+import logging
 import os
+import sqlite3
 import tempfile
 from pathlib import Path
 
@@ -8,9 +10,11 @@ from fastapi.responses import FileResponse
 from pydantic import BaseModel
 
 from app import xray
+from app.db import GetDB
 from app.db.base import engine
 from app.models.admin import Admin
 from app.utils import responses
+from app.utils.domain_manager import ensure_nginx_routes
 from app.utils.panel_backup import (
     BackupError,
     create_backup,
@@ -25,6 +29,7 @@ from app.utils.ssh_service import update_ssh_banner
 from app.xray import XRayConfig
 from config import BACKUP_AUTO, BACKUP_RETENTION, XRAY_JSON
 
+logger = logging.getLogger(__name__)
 router = APIRouter(tags=["Backup"], prefix="/api", responses={401: responses._401})
 
 
@@ -34,6 +39,22 @@ class CreateBackupRequest(BaseModel):
 
 def _error(err: Exception) -> HTTPException:
     return HTTPException(status_code=400, detail=str(err))
+
+
+def _restore_sqlite_inplace(source: Path, destination: Path) -> None:
+    """Copy SQLite contents into destination without changing its inode so
+    external readers like bvpn-ssh immediately see restored users."""
+    if not destination.exists():
+        os.replace(source, destination)
+        return
+    src_conn = sqlite3.connect(f"file:{source}?mode=ro", uri=True)
+    dst_conn = sqlite3.connect(str(destination))
+    try:
+        src_conn.backup(dst_conn)
+        dst_conn.commit()
+    finally:
+        dst_conn.close()
+        src_conn.close()
 
 
 def _restore_archive(path: Path) -> dict:
@@ -56,7 +77,7 @@ def _restore_archive(path: Path) -> dict:
             new_xray_config = xray.config
 
         engine.dispose()
-        os.replace(extracted / "db.sqlite3", database_path())
+        _restore_sqlite_inplace(extracted / "db.sqlite3", database_path())
         for name in ("domain-manager.json", "domain-certificates.json"):
             source = extracted / name
             if source.is_file():
@@ -77,7 +98,18 @@ def _restore_archive(path: Path) -> dict:
         if node.connected:
             xray.operations.restart_node(node_id, startup_config)
     xray.hosts.update()
-    return {"restored": True, "pre_restore_backup": pre_restore, "manifest": manifest}
+    nginx_synced = False
+    try:
+        with GetDB() as db:
+            nginx_synced = ensure_nginx_routes(db, xray)
+    except Exception as err:
+        logger.warning("Auto-sync Nginx after backup restore skipped/failed: %s", err)
+    return {
+        "restored": True,
+        "nginx_synced": nginx_synced,
+        "pre_restore_backup": pre_restore,
+        "manifest": manifest,
+    }
 
 
 @router.get("/backup", responses={403: responses._403})
