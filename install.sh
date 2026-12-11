@@ -525,15 +525,25 @@ systemctl enable --now bvpn-nginx-helper.service
 # ------------------------------------------------------------------------------
 info "Menjalankan container bvpn-panel..."
 docker compose -f "${APP_DIR}/docker-compose.yml" up -d
-sleep 6
+
+# Wait until panel finishes alembic migration & starts listening (up to 30s)
+for _ in $(seq 1 15); do
+  if curl -fsS http://127.0.0.1:8000/dashboard/ >/dev/null 2>&1; then
+    break
+  fi
+  sleep 2
+done
 systemctl enable --now bvpn-ssh.service
 
-# Create sudo admin if not yet present
+# Create sudo admin via BVPN_ADMIN_PASSWORD env var (non-interactive)
 info "Menyiapkan akun admin panel (${ADMIN_USER})..."
-if docker exec bvpn-panel bvpn-cli admin create --sudo --username "${ADMIN_USER}" --password "${ADMIN_PASS}" >/dev/null 2>&1; then
+if docker exec -e BVPN_ADMIN_PASSWORD="${ADMIN_PASS}" bvpn-panel   bvpn-cli admin create --sudo --username "${ADMIN_USER}" >/dev/null 2>&1; then
   ok "Admin '${ADMIN_USER}' berhasil dibuat."
+elif docker exec bvpn-panel bvpn-cli admin list 2>/dev/null | grep -qw "${ADMIN_USER}"; then
+  warn "Admin '${ADMIN_USER}' sudah ada — melewati pembuatan admin baru."
+  GENERATED_PASS=0
 else
-  warn "Admin '${ADMIN_USER}' mungkin sudah ada — melewati pembuatan admin baru."
+  warn "Gagal membuat admin otomatis — buat manual dengan: bvpn cli admin create --sudo --username ${ADMIN_USER}"
   GENERATED_PASS=0
 fi
 
