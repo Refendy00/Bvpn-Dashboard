@@ -1,6 +1,6 @@
 services:
   bvpn-panel:
-    image: ${BVPN_IMAGE:-ghcr.io/refendy00/bvpn-dashboard:latest}
+    image: ${BVPN_IMAGE:-anjayaheli/bvpn-dashboard:latest}
     container_name: bvpn-panel
     restart: always
     env_file: /opt/bvpn/.env

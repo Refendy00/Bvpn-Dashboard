@@ -5,13 +5,13 @@ Bvpn is a self-hosted VPN panel for managing **Xray** (VLESS, VMess, Trojan) and
 ## Quick Install (Ubuntu 22.04/24.04 & Debian 12+)
 
 ```bash
-sudo bash <(curl -fsSL https://raw.githubusercontent.com/Refendy00/Bvpn-Dashboard/main/install.sh)
+curl -fsSL https://raw.githubusercontent.com/Refendy00/Bvpn-Dashboard/main/install.sh -o /tmp/bvpn-install.sh && sudo bash /tmp/bvpn-install.sh
 ```
 
 ### Non-Interactive Install
 
 ```bash
-sudo bash <(curl -fsSL https://raw.githubusercontent.com/Refendy00/Bvpn-Dashboard/main/install.sh) \
+curl -fsSL https://raw.githubusercontent.com/Refendy00/Bvpn-Dashboard/main/install.sh -o /tmp/bvpn-install.sh && sudo bash /tmp/bvpn-install.sh \
   --domain panel.yourdomain.com \
   --ssh-domain ssh.yourdomain.com \
   --email admin@yourdomain.com \

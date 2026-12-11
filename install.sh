@@ -12,6 +12,7 @@ REPO="Refendy00/Bvpn-Dashboard"
 REPO_URL="https://github.com/${REPO}.git"
 RAW_BASE="https://raw.githubusercontent.com/${REPO}/main"
 RELEASE_BASE="https://github.com/${REPO}/releases/latest/download"
+DOCKERHUB_IMAGE="anjayaheli/bvpn-dashboard:latest"
 GHCR_IMAGE="ghcr.io/refendy00/bvpn-dashboard:latest"
 
 APP_DIR="/opt/bvpn"
@@ -383,17 +384,21 @@ fi
 TMP_DIR="$(mktemp -d)"
 trap 'rm -rf "${TMP_DIR}"' EXIT
 
-PANEL_IMAGE="${GHCR_IMAGE}"
+PANEL_IMAGE="${DOCKERHUB_IMAGE}"
 NEED_LOCAL_CLONE=0
 
 if [[ "${BUILD_LOCAL}" -eq 1 ]]; then
   NEED_LOCAL_CLONE=1
 else
-  info "Menarik image Docker panel (${GHCR_IMAGE})..."
-  if docker pull "${GHCR_IMAGE}"; then
+  info "Menarik image Docker panel (${DOCKERHUB_IMAGE})..."
+  if docker pull "${DOCKERHUB_IMAGE}"; then
+    PANEL_IMAGE="${DOCKERHUB_IMAGE}"
+    ok "Image Docker Hub berhasil ditarik."
+  elif info "Mencoba mirror GHCR (${GHCR_IMAGE})..." && docker pull "${GHCR_IMAGE}"; then
+    PANEL_IMAGE="${GHCR_IMAGE}"
     ok "Image GHCR berhasil ditarik."
   else
-    warn "Image GHCR belum tersedia/publik — beralih ke build lokal dari repo."
+    warn "Image prebuilt belum tersedia — beralih ke build lokal dari repo."
     NEED_LOCAL_CLONE=1
   fi
 fi
@@ -424,7 +429,7 @@ fi
 if [[ "${NEED_LOCAL_CLONE}" -eq 1 ]]; then
   info "Mengkloning source repo ${REPO} untuk build lokal..."
   git clone --depth 1 "${REPO_URL}" "${TMP_DIR}/repo"
-  if [[ "${BUILD_LOCAL}" -eq 1 ]] || ! docker image inspect "${GHCR_IMAGE}" >/dev/null 2>&1; then
+  if [[ "${BUILD_LOCAL}" -eq 1 ]] || ! docker image inspect "${PANEL_IMAGE}" >/dev/null 2>&1; then
     info "Building Docker image bvpn-panel:latest secara lokal..."
     docker build -t bvpn-panel:latest "${TMP_DIR}/repo"
     PANEL_IMAGE="bvpn-panel:latest"
