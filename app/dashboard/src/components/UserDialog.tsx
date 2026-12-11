@@ -140,6 +140,12 @@ const getEnabledXrayProtocols = (): XrayProtocol[] => {
   );
 };
 
+const getDefaultXrayProtocols = (): XrayProtocol[] => {
+  const enabled = getEnabledXrayProtocols();
+  if (enabled.includes("vmess")) return ["vmess"];
+  return enabled.length > 0 ? [enabled[0]] : [];
+};
+
 const formatUser = (user: User): FormType => {
   const rawSshPass = user.proxies?.ssh?.password || "";
   const formatted: FormType = {
@@ -177,10 +183,10 @@ const getDefaultValues = (): FormType => {
   for (const key in defaultInbounds) {
     inbounds[key] = defaultInbounds[key].map((i) => i.tag);
   }
-  const enabledXray = getEnabledXrayProtocols();
+  const defaultXray = getDefaultXrayProtocols();
   return {
-    selected_proxies: (enabledXray.length > 0
-      ? enabledXray
+    selected_proxies: (defaultXray.length > 0
+      ? defaultXray
       : ["ssh"]) as ProxyKeys,
     data_limit: null,
     expire: null,
@@ -870,11 +876,11 @@ export const UserDialog: FC<UserDialogProps> = () => {
 
       if (hasSsh && xrayKeys.length === 0) {
         setActiveMode("ssh");
-        setSavedXrayProxies(getEnabledXrayProtocols());
+        setSavedXrayProxies(getDefaultXrayProtocols());
       } else {
         setActiveMode("xray");
         setSavedXrayProxies(
-          xrayKeys.length > 0 ? xrayKeys : getEnabledXrayProtocols()
+          xrayKeys.length > 0 ? xrayKeys : getDefaultXrayProtocols()
         );
       }
       setShowNote(Boolean(editingUser.note));
@@ -883,14 +889,14 @@ export const UserDialog: FC<UserDialogProps> = () => {
       });
     } else {
       const defaults = getDefaultValues();
-      const enabledXray = getEnabledXrayProtocols();
-      const startMode: AccountMode = enabledXray.length > 0 ? "xray" : "ssh";
+      const defaultXray = getDefaultXrayProtocols();
+      const startMode: AccountMode = defaultXray.length > 0 ? "xray" : "ssh";
       defaults.selected_proxies = (
-        startMode === "xray" ? enabledXray : ["ssh"]
+        startMode === "xray" ? defaultXray : ["ssh"]
       ) as ProxyKeys;
       form.reset(defaults);
       setActiveMode(startMode);
-      setSavedXrayProxies(enabledXray);
+      setSavedXrayProxies(defaultXray);
       setShowNote(false);
     }
   }, [isOpen, editingUser]);
@@ -911,7 +917,7 @@ export const UserDialog: FC<UserDialogProps> = () => {
       const sshTags = inboundsMap.get("ssh")?.map((i) => i.tag) || ["SSH"];
       form.setValue("inbounds.ssh", sshTags);
     } else {
-      const fallback = getEnabledXrayProtocols();
+      const fallback = getDefaultXrayProtocols();
       const restore =
         savedXrayProxies.length > 0 ? savedXrayProxies : fallback;
       form.setValue("selected_proxies", restore as ProxyKeys, {
@@ -1690,8 +1696,15 @@ export const UserDialog: FC<UserDialogProps> = () => {
                         </Text>
                       </Flex>
 
-                      <SimpleGrid columns={{ base: 1, sm: 2 }} spacing={2}>
-                        {XRAY_PROTOCOLS.map((proto) => {
+                      {(() => {
+                        const visibleXrayProtocols = XRAY_PROTOCOLS.filter((proto) => {
+                          const protoInbounds = (inboundsMap.get(proto.key) as InboundType[]) || [];
+                          const isSelected = ((selectedProxies || []) as string[]).includes(proto.key);
+                          return protoInbounds.length > 0 || isSelected;
+                        });
+                        return (
+                      <SimpleGrid columns={{ base: 1, sm: visibleXrayProtocols.length === 3 ? 3 : 2 }} spacing={2}>
+                        {visibleXrayProtocols.map((proto) => {
                           const protoInbounds =
                             (inboundsMap.get(proto.key) as InboundType[]) || [];
                           const isSelected = (
@@ -1866,6 +1879,8 @@ export const UserDialog: FC<UserDialogProps> = () => {
                           );
                         })}
                       </SimpleGrid>
+                        );
+                      })()}
                     </Flex>
 
                     {/* Optional per-protocol advanced settings drawer */}
