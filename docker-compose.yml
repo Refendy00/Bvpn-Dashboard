@@ -1,0 +1,15 @@
+services:
+  bvpn-panel:
+    image: ${BVPN_IMAGE:-ghcr.io/refendy00/bvpn-dashboard:latest}
+    container_name: bvpn-panel
+    restart: always
+    env_file: /opt/bvpn/.env
+    network_mode: host
+    volumes:
+      - /var/lib/bvpn:/var/lib/bvpn
+      - /etc/os-release:/host/etc/os-release:ro
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"

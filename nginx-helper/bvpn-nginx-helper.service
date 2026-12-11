@@ -1,0 +1,19 @@
+[Unit]
+Description=Bvpn Domain Manager Nginx/Certbot helper
+After=network.target nginx.service
+Wants=nginx.service
+
+[Service]
+Type=simple
+User=root
+EnvironmentFile=/opt/bvpn/.env.nginx-helper
+ExecStart=/usr/bin/python3 /opt/bvpn/nginx-helper/bvpn_nginx_helper.py
+Restart=on-failure
+RestartSec=3
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=full
+ReadWritePaths=/etc/nginx /etc/letsencrypt /var/lib/bvpn/certs /var/lib/bvpn/nginx-helper /var/www/certbot /var/log/letsencrypt
+
+[Install]
+WantedBy=multi-user.target
