@@ -21,7 +21,7 @@ DATA_DIR="/var/lib/bvpn"
 PANEL_DOMAIN=""
 SSH_DOMAIN=""
 CERT_EMAIL=""
-ADMIN_USER="admin"
+ADMIN_USER=""
 ADMIN_PASS=""
 NON_INTERACTIVE=0
 BUILD_LOCAL=0
@@ -50,8 +50,8 @@ Opsi:
   --domain <domain>       Domain utama panel (misal: panel.domainkamu.com)
   --ssh-domain <domain>   Domain SSH-WS (default: sama dengan --domain)
   --email <email>         Email untuk sertifikat SSL Let's Encrypt
-  --admin-user <user>     Username admin panel (default: admin)
-  --admin-pass <pass>     Password admin panel (default: acak otomatis)
+  --admin-user <user>     Username admin panel (wajib diisi saat install)
+  --admin-pass <pass>     Password admin panel (Enter = acak otomatis 16 karakter)
   --build-local           Paksa build Docker & Go lokal di VPS (bukan GHCR)
   --non-interactive       Jalankan tanpa prompt interaktif
   -h, --help              Tampilkan bantuan ini
@@ -125,15 +125,39 @@ if [[ "${NON_INTERACTIVE}" -eq 0 ]]; then
   if [[ -z "${CERT_EMAIL}" ]]; then
     read -r -p "Email SSL Let's Encrypt (opsional, Enter untuk lewati): " CERT_EMAIL
   fi
-  read -r -p "Username Admin Panel [${ADMIN_USER}]: " input_admin
-  [[ -n "${input_admin}" ]] && ADMIN_USER="${input_admin}"
+  while [[ -z "${ADMIN_USER}" ]]; do
+    read -r -p "Buat Username Admin Panel (contoh: bossku, min 3 karakter): " input_admin
+    input_admin="$(echo "${input_admin}" | xargs)"
+    if [[ "${input_admin}" =~ ^[a-zA-Z0-9_.-]{3,32}$ ]]; then
+      ADMIN_USER="${input_admin}"
+    else
+      warn "Username harus 3-32 karakter (huruf, angka, _, ., -)."
+    fi
+  done
+  if [[ -z "${ADMIN_PASS}" ]]; then
+    read -r -s -p "Buat Password Admin (min 6 karakter, Enter = acak otomatis): " input_pass
+    echo ""
+    if [[ -n "${input_pass}" ]]; then
+      if [[ "${#input_pass}" -lt 6 ]]; then
+        warn "Password kurang dari 6 karakter — akan dibuatkan password acak yang aman."
+      else
+        ADMIN_PASS="${input_pass}"
+      fi
+    fi
+  fi
 fi
 
 PANEL_DOMAIN="$(echo "${PANEL_DOMAIN}" | tr '[:upper:]' '[:lower:]' | xargs)"
 SSH_DOMAIN="$(echo "${SSH_DOMAIN:-$PANEL_DOMAIN}" | tr '[:upper:]' '[:lower:]' | xargs)"
+ADMIN_USER="$(echo "${ADMIN_USER}" | xargs)"
 
 if [[ -z "${PANEL_DOMAIN}" ]]; then
   err "Domain panel wajib diisi (gunakan --domain panel.domainkamu.com)."
+  exit 1
+fi
+
+if [[ -z "${ADMIN_USER}" ]]; then
+  err "Username admin wajib diisi (gunakan --admin-user <username>)."
   exit 1
 fi
 

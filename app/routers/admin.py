@@ -1,6 +1,7 @@
 from typing import List, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Request, status
+from pydantic import BaseModel
 from fastapi.security import OAuth2PasswordRequestForm
 from sqlalchemy.exc import IntegrityError
 
@@ -189,3 +190,34 @@ def get_admin_usage(
 ):
     """Retrieve the usage of given admin."""
     return dbadmin.users_usage
+
+
+class AdminPasswordChange(BaseModel):
+    current_password: str
+    new_password: str
+
+
+@router.post("/admin/password")
+def change_own_password(
+    payload: AdminPasswordChange,
+    db: Session = Depends(get_db),
+    current_admin: Admin = Depends(Admin.get_current),
+):
+    """Allow the currently authenticated admin to change their own password."""
+    dbadmin = validate_admin(db, current_admin.username, payload.current_password)
+    if not dbadmin:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Current password is incorrect",
+        )
+    if len(payload.new_password.strip()) < 6:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="New password must be at least 6 characters",
+        )
+    crud.update_admin(
+        db,
+        dbadmin,
+        AdminModify(is_sudo=dbadmin.is_sudo, password=payload.new_password),
+    )
+    return {"detail": "Password updated successfully"}

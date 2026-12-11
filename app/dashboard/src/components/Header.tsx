@@ -1,22 +1,42 @@
 import {
+  Alert,
+  AlertDescription,
+  AlertIcon,
   Box,
+  Button,
   Flex,
+  FormControl,
+  FormLabel,
   HStack,
+  Input,
+  InputGroup,
+  InputRightElement,
   Menu,
   MenuButton,
   MenuDivider,
   MenuItem,
   MenuList,
+  Modal,
+  ModalBody,
+  ModalCloseButton,
+  ModalContent,
+  ModalFooter,
+  ModalHeader,
+  ModalOverlay,
   Text,
   useColorMode,
+  useDisclosure,
+  useToast,
+  VStack,
 } from "@chakra-ui/react";
 import { useDashboard } from "contexts/DashboardContext";
 import differenceInDays from "date-fns/differenceInDays";
 import isValid from "date-fns/isValid";
 import useGetUser from "hooks/useGetUser";
-import { FC, ReactNode } from "react";
+import { FC, ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
+import { fetch } from "service/http";
 import { updateThemeColor } from "utils/themeColor";
 import { Language } from "./Language";
 import { MaterialIcon } from "./MaterialIcon";
@@ -80,8 +100,74 @@ export const Header: FC<HeaderProps> = ({ onOpenMobileMenu }) => {
   const initials = adminName.slice(0, 2).toUpperCase();
   const { t, i18n } = useTranslation();
   const isEn = (i18n.language || "id").toLowerCase().startsWith("en");
+  const L = (idText: string, enText: string) => (isEn ? enText : idText);
   const { colorMode, toggleColorMode } = useColorMode();
   const navigate = useNavigate();
+  const toast = useToast();
+  const {
+    isOpen: isPwdOpen,
+    onOpen: onPwdOpen,
+    onClose: onPwdClose,
+  } = useDisclosure();
+  const [curPwd, setCurPwd] = useState("");
+  const [newPwd, setNewPwd] = useState("");
+  const [confirmPwd, setConfirmPwd] = useState("");
+  const [showPwd, setShowPwd] = useState(false);
+  const [pwdError, setPwdError] = useState("");
+  const [pwdSaving, setPwdSaving] = useState(false);
+
+  const openChangePassword = () => {
+    setCurPwd("");
+    setNewPwd("");
+    setConfirmPwd("");
+    setPwdError("");
+    setShowPwd(false);
+    onPwdOpen();
+  };
+
+  const handleChangePassword = async () => {
+    setPwdError("");
+    if (!curPwd || !newPwd || !confirmPwd) {
+      setPwdError(L("Semua kolom wajib diisi.", "All fields are required."));
+      return;
+    }
+    if (newPwd.trim().length < 6) {
+      setPwdError(
+        L("Password baru minimal 6 karakter.", "New password must be at least 6 characters.")
+      );
+      return;
+    }
+    if (newPwd !== confirmPwd) {
+      setPwdError(
+        L("Konfirmasi password baru tidak cocok.", "New password confirmation does not match.")
+      );
+      return;
+    }
+    setPwdSaving(true);
+    try {
+      await fetch("/admin/password", {
+        method: "POST",
+        body: { current_password: curPwd, new_password: newPwd },
+      });
+      toast({
+        title: L("Password berhasil diubah", "Password updated successfully"),
+        status: "success",
+        duration: 3500,
+        isClosable: true,
+        position: "top",
+      });
+      onPwdClose();
+    } catch (err: any) {
+      const detail = err?.response?._data?.detail || err?.data?.detail;
+      setPwdError(
+        detail === "Current password is incorrect"
+          ? L("Password saat ini salah.", "Current password is incorrect.")
+          : detail || L("Gagal mengubah password.", "Failed to update password.")
+      );
+    } finally {
+      setPwdSaving(false);
+    }
+  };
 
   const {
     isShowingSSHServer,
@@ -325,12 +411,33 @@ export const Header: FC<HeaderProps> = ({ onOpenMobileMenu }) => {
             <MenuDivider borderColor="#D5DAE6" _dark={{ borderColor: "#262C3D" }} />
             <MenuItem
               fontSize="13px"
+              fontWeight="500"
+              bg="transparent"
+              _hover={{ bg: "#EEF1F8" }}
+              _focus={{ bg: "#EEF1F8" }}
+              _dark={{
+                bg: "transparent",
+                color: "#DFE2F1",
+                _hover: { bg: "#262B3A", color: "#FFFFFF" },
+                _focus: { bg: "#262B3A", color: "#FFFFFF" },
+              }}
+              icon={<MaterialIcon name="key" size={17} />}
+              onClick={openChangePassword}
+            >
+              {L("Ubah Password", "Change Password")}
+            </MenuItem>
+            <MenuItem
+              fontSize="13px"
               fontWeight="600"
+              bg="transparent"
               color="#B91C1C"
               _hover={{ bg: "#FEE2E2", color: "#991B1B" }}
+              _focus={{ bg: "#FEE2E2", color: "#991B1B" }}
               _dark={{
+                bg: "transparent",
                 color: "#FFB4AB",
                 _hover: { bg: "#93000A", color: "#FFDAD6" },
+                _focus: { bg: "#93000A", color: "#FFDAD6" },
               }}
               icon={<MaterialIcon name="logout" size={17} />}
               onClick={() => navigate("/login")}
@@ -340,6 +447,144 @@ export const Header: FC<HeaderProps> = ({ onOpenMobileMenu }) => {
           </MenuList>
         </Menu>
       </HStack>
+
+      {/* Change Admin Password Modal */}
+      <Modal isOpen={isPwdOpen} onClose={onPwdClose} isCentered size="md">
+        <ModalOverlay bg="blackAlpha.600" backdropFilter="blur(2px)" />
+        <ModalContent
+          mx={3}
+          borderRadius="14px"
+          bg="#FFFFFF"
+          border="1px solid #D5DAE6"
+          _dark={{ bg: "#1B1F2A", borderColor: "#32384A" }}
+        >
+          <ModalHeader fontFamily="heading" fontSize="17px" fontWeight="700" pb={2}>
+            <HStack spacing={2.5}>
+              <Flex
+                w="32px"
+                h="32px"
+                borderRadius="8px"
+                align="center"
+                justify="center"
+                bg="#EEF1FF"
+                color="#4338CA"
+                _dark={{ bg: "#3F447D", color: "#BEC2FF" }}
+              >
+                <MaterialIcon name="key" size={18} />
+              </Flex>
+              <Text>{L("Ubah Password Admin", "Change Admin Password")}</Text>
+            </HStack>
+          </ModalHeader>
+          <ModalCloseButton top={3.5} right={3.5} />
+          <ModalBody pb={4}>
+            <VStack align="stretch" spacing={3.5}>
+              <FormControl>
+                <FormLabel fontSize="12px" fontWeight="600" mb={1}>
+                  {L("Password Saat Ini", "Current Password")}
+                </FormLabel>
+                <Input
+                  type={showPwd ? "text" : "password"}
+                  h="38px"
+                  fontSize="13.5px"
+                  borderRadius="8px"
+                  value={curPwd}
+                  onChange={(e) => setCurPwd(e.target.value)}
+                  placeholder="••••••••"
+                  autoComplete="current-password"
+                  bg="#F7F8FC"
+                  borderColor="#D5DAE6"
+                  _dark={{ bg: "#12151E", borderColor: "#32384A" }}
+                />
+              </FormControl>
+
+              <FormControl>
+                <FormLabel fontSize="12px" fontWeight="600" mb={1}>
+                  {L("Password Baru", "New Password")}
+                </FormLabel>
+                <InputGroup>
+                  <Input
+                    type={showPwd ? "text" : "password"}
+                    h="38px"
+                    fontSize="13.5px"
+                    borderRadius="8px"
+                    pr="40px"
+                    value={newPwd}
+                    onChange={(e) => setNewPwd(e.target.value)}
+                    placeholder={L("Minimal 6 karakter", "At least 6 characters")}
+                    autoComplete="new-password"
+                    bg="#F7F8FC"
+                    borderColor="#D5DAE6"
+                    _dark={{ bg: "#12151E", borderColor: "#32384A" }}
+                  />
+                  <InputRightElement h="38px">
+                    <Box
+                      as="button"
+                      type="button"
+                      onClick={() => setShowPwd((v) => !v)}
+                      color="#8F8FA0"
+                      _hover={{ color: "#141824" }}
+                      _dark={{ _hover: { color: "#FFFFFF" } }}
+                    >
+                      <MaterialIcon name={showPwd ? "visibility_off" : "visibility"} size={17} />
+                    </Box>
+                  </InputRightElement>
+                </InputGroup>
+              </FormControl>
+
+              <FormControl>
+                <FormLabel fontSize="12px" fontWeight="600" mb={1}>
+                  {L("Konfirmasi Password Baru", "Confirm New Password")}
+                </FormLabel>
+                <Input
+                  type={showPwd ? "text" : "password"}
+                  h="38px"
+                  fontSize="13.5px"
+                  borderRadius="8px"
+                  value={confirmPwd}
+                  onChange={(e) => setConfirmPwd(e.target.value)}
+                  placeholder={L("Ulangi password baru", "Repeat new password")}
+                  autoComplete="new-password"
+                  bg="#F7F8FC"
+                  borderColor="#D5DAE6"
+                  _dark={{ bg: "#12151E", borderColor: "#32384A" }}
+                />
+              </FormControl>
+
+              {pwdError && (
+                <Alert status="error" borderRadius="8px" fontSize="12.5px" py={2}>
+                  <AlertIcon />
+                  <AlertDescription>{pwdError}</AlertDescription>
+                </Alert>
+              )}
+            </VStack>
+          </ModalBody>
+          <ModalFooter gap={2} pt={1}>
+            <Button
+              size="sm"
+              h="36px"
+              px={4}
+              borderRadius="8px"
+              variant="ghost"
+              onClick={onPwdClose}
+            >
+              {L("Batal", "Cancel")}
+            </Button>
+            <Button
+              size="sm"
+              h="36px"
+              px={4}
+              borderRadius="8px"
+              bg="#5865F2"
+              color="#FFFFFF"
+              _hover={{ bg: "#4752C4" }}
+              isLoading={pwdSaving}
+              onClick={handleChangePassword}
+            >
+              {L("Simpan Password", "Save Password")}
+            </Button>
+          </ModalFooter>
+        </ModalContent>
+      </Modal>
     </Flex>
   );
 };
