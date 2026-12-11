@@ -1,5 +1,5 @@
 import { Box, BoxProps, Link, Text } from "@chakra-ui/react";
-import { REPO_URL, WEBSITE_URL } from "constants/Project";
+import { REPO_URL } from "constants/Project";
 import { useDashboard } from "contexts/DashboardContext";
 import { FC } from "react";
 
@@ -19,30 +19,11 @@ export const Footer: FC<BoxProps> = (props) => {
           isExternal
           color="#5865F2"
           _dark={{ color: "#BEC2FF" }}
-          fontWeight="500"
+          fontWeight="600"
         >
           Bvpn
-        </Link>
-        {version ? ` (v${version}), ` : ", "}
-        Made with{" "}
-        <Text
-          as="span"
-          color="#E53E3E"
-          _dark={{ color: "#FFB4AB" }}
-          aria-hidden="true"
-        >
-          ♥
-        </Text>{" "}
-        in{" "}
-        <Link
-          href={WEBSITE_URL}
-          isExternal
-          color="#5865F2"
-          _dark={{ color: "#BEC2FF" }}
-          fontWeight="500"
-        >
-          bvpn.my.id
-        </Link>
+        </Link>{" "}
+        {`v${version || "1.0.1"}`}
       </Text>
     </Box>
   );
