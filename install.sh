@@ -537,7 +537,7 @@ systemctl enable --now bvpn-ssh.service
 
 # Create sudo admin via BVPN_ADMIN_PASSWORD env var (non-interactive)
 info "Menyiapkan akun admin panel (${ADMIN_USER})..."
-if docker exec -e BVPN_ADMIN_PASSWORD="${ADMIN_PASS}" bvpn-panel   bvpn-cli admin create --sudo --username "${ADMIN_USER}" >/dev/null 2>&1; then
+if docker exec -e BVPN_ADMIN_PASSWORD="${ADMIN_PASS}" bvpn-panel   bvpn-cli admin create --sudo --username "${ADMIN_USER}" --telegram-id "" --discord-webhook "" >/dev/null 2>&1; then
   ok "Admin '${ADMIN_USER}' berhasil dibuat."
 elif docker exec bvpn-panel bvpn-cli admin list 2>/dev/null | grep -qw "${ADMIN_USER}"; then
   warn "Admin '${ADMIN_USER}' sudah ada — melewati pembuatan admin baru."
