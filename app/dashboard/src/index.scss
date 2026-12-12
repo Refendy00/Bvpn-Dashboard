@@ -141,14 +141,28 @@
 }
 
 .pulse.green {
-  animation: green-pulse-animation 2.5s infinite;
+  animation: green-pulse-animation 2s infinite;
 }
 
 @keyframes green-pulse-animation {
   0% {
-    box-shadow: 0 0 0 0px rgba(78, 222, 163, 0.55);
+    box-shadow: 0 0 0 0px rgba(34, 197, 94, 0.7);
+  }
+  70% {
+    box-shadow: 0 0 0 7px rgba(34, 197, 94, 0);
   }
   100% {
-    box-shadow: 0 0 0 8px rgba(78, 222, 163, 0);
+    box-shadow: 0 0 0 0px rgba(34, 197, 94, 0);
   }
+}
+
+// Keep native <select> dropdowns dark-themed in dark mode across Windows/Linux browsers
+.chakra-ui-dark select {
+  color-scheme: dark;
+}
+
+.chakra-ui-dark select option,
+.chakra-ui-dark select optgroup {
+  background-color: #1b1f2a;
+  color: #dfe2f1;
 }

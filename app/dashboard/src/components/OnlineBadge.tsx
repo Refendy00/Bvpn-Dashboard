@@ -17,7 +17,7 @@ export const OnlineBadge: FC<UserStatusProps> = ({ lastOnline }) => {
   const currentTimeInSeconds = Math.floor(Date.now() / 1000);
   const unixTime = convertDateFormat(lastOnline);
 
-  // Never connected yet: hollow ring (just like original panel)
+  // Never connected yet: hollow ring
   if (!lastOnline || unixTime === null) {
     return (
       <Box
@@ -31,14 +31,14 @@ export const OnlineBadge: FC<UserStatusProps> = ({ lastOnline }) => {
     );
   }
 
-  // Online within last 60s: pulsing green dot
+  // Online within last 60s: vibrant green pulsing dot (Marzban style)
   if (currentTimeInSeconds - unixTime <= 60) {
     return (
       <Box
         role="status"
         aria-label="Online"
-        bg="#10B981"
-        _dark={{ bg: "#4EDEA3" }}
+        bg="#16A34A"
+        _dark={{ bg: "#22C55E" }}
         className="circle pulse green"
       />
     );

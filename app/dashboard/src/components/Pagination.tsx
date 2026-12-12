@@ -1,6 +1,6 @@
-import { Box, Flex, HStack, Select, Text } from "@chakra-ui/react";
+import { Box, Button, Flex, HStack, Menu, MenuButton, MenuItem, MenuList, Text } from "@chakra-ui/react";
 import { useDashboard } from "contexts/DashboardContext";
-import { ChangeEvent, FC } from "react";
+import { FC } from "react";
 import { useTranslation } from "react-i18next";
 import { setUsersPerPageLimitSize } from "utils/userPreferenceStorage";
 import { MaterialIcon } from "./MaterialIcon";
@@ -63,14 +63,13 @@ export const Pagination: FC = () => {
     });
   };
 
-  const handlePageSizeChange = (e: ChangeEvent<HTMLSelectElement>) => {
-    const newLimit = parseInt(e.target.value, 10);
+  const handlePageSizeChange = (newLimit: number) => {
     onFilterChange({
       ...filters,
       offset: 0,
       limit: newLimit,
     });
-    setUsersPerPageLimitSize(e.target.value);
+    setUsersPerPageLimitSize(String(newLimit));
   };
 
   const sizeOptions = Array.from(
@@ -90,29 +89,70 @@ export const Pagination: FC = () => {
       pt={1}
     >
       <HStack spacing={2.5} order={{ base: 2, md: 1 }}>
-        <Select
-          aria-label="Items per page"
-          w="74px"
-          h="34px"
-          fontSize="12px"
-          fontWeight="500"
-          borderRadius="8px"
-          value={currentPerPage}
-          onChange={handlePageSizeChange}
-          bg="#FFFFFF"
-          borderColor="#D5DAE6"
-          _dark={{
-            bg: "#1B1F2A",
-            borderColor: "#32384A",
-            color: "#DFE2F1",
-          }}
-        >
-          {sizeOptions.map((opt) => (
-            <option key={opt} value={opt}>
-              {opt}
-            </option>
-          ))}
-        </Select>
+        <Menu placement="top-start" autoSelect={false}>
+          <MenuButton
+            as={Button}
+            aria-label="Items per page"
+            h="34px"
+            minW="74px"
+            px={3}
+            fontSize="12px"
+            fontWeight="600"
+            borderRadius="8px"
+            border="1px solid #D5DAE6"
+            bg="#FFFFFF"
+            color="#141824"
+            _hover={{ bg: "#EEF1F8", borderColor: "#B8C0D4" }}
+            _active={{ bg: "#EEF1F8" }}
+            _dark={{
+              bg: "#1B1F2A",
+              borderColor: "#32384A",
+              color: "#DFE2F1",
+              _hover: { bg: "#262A35", borderColor: "#454D66" },
+              _active: { bg: "#262A35" },
+            }}
+            rightIcon={<MaterialIcon name="expand_more" size={16} />}
+            className="tabular-nums"
+          >
+            {currentPerPage}
+          </MenuButton>
+          <MenuList
+            minW="88px"
+            py={1}
+            borderRadius="10px"
+            border="1px solid #D5DAE6"
+            bg="#FFFFFF"
+            boxShadow="0 10px 30px rgba(15, 23, 42, 0.14)"
+            _dark={{
+              bg: "#1B1F2A",
+              borderColor: "#32384A",
+              boxShadow: "0 12px 32px rgba(0, 0, 0, 0.55)",
+            }}
+          >
+            {sizeOptions.map((opt) => {
+              const selected = opt === currentPerPage;
+              return (
+                <MenuItem
+                  key={opt}
+                  onClick={() => handlePageSizeChange(opt)}
+                  fontSize="12px"
+                  fontWeight={selected ? "700" : "500"}
+                  className="tabular-nums"
+                  bg={selected ? "#EEF1F8" : "transparent"}
+                  color={selected ? "#4338CA" : "#141824"}
+                  _hover={{ bg: "#EEF1F8" }}
+                  _dark={{
+                    bg: selected ? "#262A35" : "transparent",
+                    color: selected ? "#818CF8" : "#DFE2F1",
+                    _hover: { bg: "#262A35" },
+                  }}
+                >
+                  {opt}
+                </MenuItem>
+              );
+            })}
+          </MenuList>
+        </Menu>
         <Text
           fontSize="12px"
           lineHeight="16px"
