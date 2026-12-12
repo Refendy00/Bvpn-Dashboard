@@ -62,6 +62,7 @@ jobs:
 
   ssh-binaries:
     name: Build & Publish bvpn-ssh Binaries
+    if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
