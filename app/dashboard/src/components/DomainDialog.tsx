@@ -1244,7 +1244,7 @@ export const DomainDialog: FC = () => {
                             {data.auto_renew ? L("Aktif", "Active") : L("Nonaktif", "Off")}
                           </Text>
                           <Text fontSize="12.5px" color="#687086" _dark={{ color: "#8E95A9" }} isTruncated>
-                            {L("tiap bulan", "monthly")}
+                            {L("tiap 2 bulan", "every 2 months")}
                           </Text>
                         </HStack>
                       </Box>

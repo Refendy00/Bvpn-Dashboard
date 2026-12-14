@@ -151,10 +151,13 @@ def set_auto_renew(enabled: bool) -> dict:
 
 
 def next_monthly_check(now: Optional[datetime] = None) -> datetime:
+    """Next scheduled bi-monthly auto-renew check (1st of Jan/Mar/May/Jul/Sep/Nov at 03:00 UTC)."""
     current = now or _utcnow()
-    if current.month == 12:
-        return datetime(current.year + 1, 1, 1, 3, 0, tzinfo=timezone.utc)
-    return datetime(current.year, current.month + 1, 1, 3, 0, tzinfo=timezone.utc)
+    for month in (1, 3, 5, 7, 9, 11):
+        candidate = datetime(current.year, month, 1, 3, 0, tzinfo=timezone.utc)
+        if candidate > current:
+            return candidate
+    return datetime(current.year + 1, 1, 1, 3, 0, tzinfo=timezone.utc)
 
 
 

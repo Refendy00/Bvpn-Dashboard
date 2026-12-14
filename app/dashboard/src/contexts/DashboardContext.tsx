@@ -147,16 +147,12 @@ const ACTIVE_PAGE_STORAGE_KEY = "bvpn-active-page";
 
 const getInitialDashboardPage = (): DashboardPage => {
   try {
-    const hashPage = window.location.hash.replace(/^#\/?/, "").trim();
-    if (hashPage && VALID_PAGES.has(hashPage)) {
-      return hashPage as DashboardPage;
-    }
     const saved = sessionStorage.getItem(ACTIVE_PAGE_STORAGE_KEY);
     if (saved && VALID_PAGES.has(saved)) {
       return saved as DashboardPage;
     }
   } catch {
-    // ignore storage/window errors
+    // ignore storage errors
   }
   return "users";
 };
@@ -165,26 +161,11 @@ const persistDashboardPage = (page: DashboardPage) => {
   try {
     if (page === "users") {
       sessionStorage.removeItem(ACTIVE_PAGE_STORAGE_KEY);
-      if (window.location.hash) {
-        window.history.replaceState(
-          null,
-          "",
-          window.location.pathname + window.location.search
-        );
-      }
     } else {
       sessionStorage.setItem(ACTIVE_PAGE_STORAGE_KEY, page);
-      const nextHash = `#/${page}`;
-      if (window.location.hash !== nextHash) {
-        window.history.replaceState(
-          null,
-          "",
-          `${window.location.pathname}${window.location.search}${nextHash}`
-        );
-      }
     }
   } catch {
-    // ignore storage/history errors
+    // ignore storage errors
   }
 };
 

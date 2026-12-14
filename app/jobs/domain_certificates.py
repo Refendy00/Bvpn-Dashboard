@@ -42,7 +42,7 @@ def _startup_check_if_stale():
             parsed = datetime.fromisoformat(last_check)
             if parsed.tzinfo is None:
                 parsed = parsed.replace(tzinfo=timezone.utc)
-            if datetime.now(timezone.utc) - parsed < timedelta(days=31):
+            if datetime.now(timezone.utc) - parsed < timedelta(days=61):
                 return
         except ValueError:
             pass
@@ -70,6 +70,7 @@ scheduler.add_job(
 scheduler.add_job(
     check_domain_certificates,
     "cron",
+    month="*/2",
     day=1,
     hour=3,
     minute=0,
