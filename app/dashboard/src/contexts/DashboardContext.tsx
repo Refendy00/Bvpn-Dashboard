@@ -50,6 +50,7 @@ type DashboardStateType = {
   isShowingSSHServer: boolean;
   isShowingXrayServer: boolean;
   isShowingMonitor: boolean;
+  isShowingCFWorkers: boolean;
   isShowingDomain: boolean;
   isShowingBackup: boolean;
   isShowingTelegram: boolean;
@@ -76,13 +77,14 @@ type DashboardStateType = {
   onShowingSSHServer: (isShowingSSHServer: boolean) => void;
   onShowingXrayServer: (isShowingXrayServer: boolean) => void;
   onShowingMonitor: (isShowingMonitor: boolean) => void;
+  onShowingCFWorkers: (isShowingCFWorkers: boolean) => void;
   onShowingDomain: (isShowingDomain: boolean) => void;
   onShowingBackup: (isShowingBackup: boolean) => void;
   onShowingTelegram: (isShowingTelegram: boolean) => void;
   resetDataUsage: (user: User) => Promise<void>;
   revokeSubscription: (user: User) => Promise<void>;
   quickRenewUser: (user: User, days: number) => Promise<void>;
-  openOnlyPage: (page: "users" | "ssh" | "xray" | "monitor" | "domain" | "nodes" | "nodes-usage" | "core" | "backup" | "telegram") => void;
+  openOnlyPage: (page: "users" | "ssh" | "xray" | "monitor" | "cf-workers" | "domain" | "nodes" | "nodes-usage" | "core" | "backup" | "telegram") => void;
 };
 
 const fetchUsers = (query: FilterType): Promise<User[]> => {
@@ -133,6 +135,7 @@ export const useDashboard = create(
     isShowingSSHServer: false,
     isShowingXrayServer: false,
     isShowingMonitor: false,
+    isShowingCFWorkers: false,
     isShowingDomain: false,
     isShowingBackup: false,
     isShowingTelegram: false,
@@ -222,6 +225,9 @@ export const useDashboard = create(
     onShowingMonitor: (isShowingMonitor: boolean) => {
       set({ isShowingMonitor });
     },
+    onShowingCFWorkers: (isShowingCFWorkers: boolean) => {
+      set({ isShowingCFWorkers });
+    },
     onShowingDomain: (isShowingDomain: boolean) => {
       set({ isShowingDomain });
     },
@@ -236,6 +242,7 @@ export const useDashboard = create(
         isShowingSSHServer: page === "ssh",
         isShowingXrayServer: page === "xray",
         isShowingMonitor: page === "monitor",
+        isShowingCFWorkers: page === "cf-workers",
         isShowingDomain: page === "domain",
         isEditingNodes: page === "nodes",
         isShowingNodesUsage: page === "nodes-usage",

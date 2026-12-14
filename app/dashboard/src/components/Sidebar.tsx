@@ -41,6 +41,7 @@ export const Sidebar: FC<SidebarProps> = ({
     isShowingSSHServer,
     isShowingXrayServer,
     isShowingMonitor,
+    isShowingCFWorkers,
     isShowingDomain,
     isEditingNodes,
     isShowingNodesUsage,
@@ -76,6 +77,7 @@ export const Sidebar: FC<SidebarProps> = ({
     !isShowingSSHServer &&
     !isShowingXrayServer &&
     !isShowingMonitor &&
+    !isShowingCFWorkers &&
     !isShowingDomain &&
     !isEditingNodes &&
     !isShowingNodesUsage &&
@@ -430,6 +432,16 @@ export const Sidebar: FC<SidebarProps> = ({
                         <span>Monitor</span>
                       </Flex>
                     </Box>
+                    <Box
+                      {...subItemBase}
+                      bg={isShowingCFWorkers ? "rgba(88, 101, 242, 0.16)" : undefined}
+                      onClick={() => runAction(() => openOnlyPage("cf-workers"))}
+                    >
+                      <Flex align="center" gap={2.5}>
+                        <MaterialIcon name="cloud_queue" size={17} />
+                        <span>CF Workers</span>
+                      </Flex>
+                    </Box>
                   </VStack>
                 )}
               </Box>
@@ -628,6 +640,14 @@ export const Sidebar: FC<SidebarProps> = ({
                   onClick={() => runAction(() => openOnlyPage("monitor"))}
                 >
                   <MaterialIcon name="monitoring" size={19} />
+                </Box>
+              </Tooltip>
+              <Tooltip label="CF Workers" placement="right">
+                <Box
+                  {...railBtnProps}
+                  onClick={() => runAction(() => openOnlyPage("cf-workers"))}
+                >
+                  <MaterialIcon name="cloud_queue" size={19} />
                 </Box>
               </Tooltip>
               <Tooltip label={t("header.domain", { defaultValue: "Domain & SSL" })} placement="right">

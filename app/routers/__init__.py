@@ -2,6 +2,7 @@ from fastapi import APIRouter
 from . import (
     admin,
     backup,
+    cf_monitor,
     core,
     node,
     server,
@@ -18,6 +19,7 @@ api_router = APIRouter()
 routers = [
     admin.router,
     backup.router,
+    cf_monitor.router,
     core.router,
     node.router,
     server.router,

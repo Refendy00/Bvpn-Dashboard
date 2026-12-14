@@ -6,6 +6,7 @@ import { DomainDialog } from "components/DomainDialog";
 import { Filters } from "components/Filters";
 import { Footer } from "components/Footer";
 import { Header } from "components/Header";
+import { CFWorkersDialog } from "components/CFWorkersDialog";
 import { MonitorDialog } from "components/MonitorDialog";
 import { NodesDialog } from "components/NodesModal";
 import { NodesUsage } from "components/NodesUsage";
@@ -38,6 +39,7 @@ export const Dashboard: FC = () => {
     isShowingSSHServer,
     isShowingXrayServer,
     isShowingMonitor,
+    isShowingCFWorkers,
     isShowingDomain,
     isEditingNodes,
     isShowingNodesUsage,
@@ -50,6 +52,7 @@ export const Dashboard: FC = () => {
     !isShowingSSHServer &&
     !isShowingXrayServer &&
     !isShowingMonitor &&
+    !isShowingCFWorkers &&
     !isShowingDomain &&
     !isEditingNodes &&
     !isShowingNodesUsage &&
@@ -110,6 +113,7 @@ export const Dashboard: FC = () => {
           <SSHServerDialog />
           <XrayServerDialog />
           <MonitorDialog />
+          <CFWorkersDialog />
           <DomainDialog />
           <NodesDialog />
           <NodesUsage />

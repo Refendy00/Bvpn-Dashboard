@@ -11,7 +11,7 @@ from fastapi.routing import APIRoute
 
 from config import ALLOWED_ORIGINS, DOCS, XRAY_SUBSCRIPTION_PATH
 
-__version__ = "1.0.2"
+__version__ = "1.0.3"
 
 app = FastAPI(
     title="BvpnAPI",

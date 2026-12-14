@@ -352,3 +352,17 @@ class NotificationReminder(Base):
     threshold = Column(Integer, nullable=True)
     expires_at = Column(DateTime, nullable=True)
     created_at = Column(DateTime, default=datetime.utcnow)
+
+
+class CFWorkerAccount(Base):
+    __tablename__ = "cf_worker_accounts"
+
+    id = Column(Integer, primary_key=True, index=True)
+    label = Column(String(128), nullable=False)
+    account_id = Column(String(64), nullable=False)
+    account_name = Column(String(128), nullable=True)
+    api_token_enc = Column(String(1024), nullable=False)
+    token_mask = Column(String(64), nullable=False)
+    daily_limit = Column(Integer, nullable=False, default=100000)
+    is_active = Column(Boolean, nullable=False, default=True)
+    created_at = Column(DateTime, default=datetime.utcnow)
