@@ -37,9 +37,9 @@ export const OnlineStatus: FC<UserStatusProps> = ({ lastOnline }) => {
       fontSize="12px"
       lineHeight="16px"
       letterSpacing="0.1px"
-      fontWeight={isOnline ? "500" : "400"}
-      color={isOnline ? "#16A34A" : "#6E748A"}
-      _dark={{ color: isOnline ? "#22C55E" : "#8F8FA0" }}
+      fontWeight="400"
+      color={isOnline ? "#2F855A" : "#6E748A"}
+      _dark={{ color: isOnline ? "#68B984" : "#8F8FA0" }}
       whiteSpace="nowrap"
     >
       {isOnline ? "Online" : `${dateInfo.time} ago`}

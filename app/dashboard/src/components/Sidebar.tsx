@@ -52,20 +52,27 @@ export const Sidebar: FC<SidebarProps> = ({
     onResetAllUsage,
   } = useDashboard();
 
-  const [openGroup, setOpenGroup] = useState<GroupKey | null>(null);
-  const openGroups: Record<GroupKey, boolean> = {
-    servers: openGroup === "servers",
-    network: openGroup === "network",
-    system: openGroup === "system",
+  const [openGroups, setOpenGroups] = useState<Record<GroupKey, boolean>>(() => ({
+    servers:
+      isShowingSSHServer ||
+      isShowingXrayServer ||
+      isShowingMonitor ||
+      isShowingCFWorkers,
+    network: isShowingDomain || isEditingNodes || isShowingNodesUsage,
+    system: isEditingCore || isShowingBackup || isShowingTelegram,
+  }));
+
+  const closeAllGroups = () => {
+    setOpenGroups({ servers: false, network: false, system: false });
   };
 
   const toggleGroup = (key: GroupKey) => {
     if (collapsed) {
       onToggleCollapse();
-      setOpenGroup(key);
+      setOpenGroups((prev) => ({ ...prev, [key]: true }));
       return;
     }
-    setOpenGroup((prev) => (prev === key ? null : key));
+    setOpenGroups((prev) => ({ ...prev, [key]: !prev[key] }));
   };
 
   const runAction = (fn: () => void) => {
@@ -162,9 +169,8 @@ export const Sidebar: FC<SidebarProps> = ({
             _hover={{ opacity: 0.85 }}
             onClick={() => {
               onCloseMobile();
-              setOpenGroup(null);
+              closeAllGroups();
               openOnlyPage("users");
-              window.location.href = "/dashboard/";
             }}
           >
             <Flex
@@ -340,7 +346,7 @@ export const Sidebar: FC<SidebarProps> = ({
               }
               onClick={() =>
                 runAction(() => {
-                  setOpenGroup(null);
+                  closeAllGroups();
                   openOnlyPage("users");
                 })
               }
@@ -766,9 +772,8 @@ export const Sidebar: FC<SidebarProps> = ({
             _hover={{ opacity: 0.85 }}
             onClick={() => {
               onCloseMobile();
-              setOpenGroup(null);
+              closeAllGroups();
               openOnlyPage("users");
-              window.location.href = "/dashboard/";
             }}
           >
                 <Flex

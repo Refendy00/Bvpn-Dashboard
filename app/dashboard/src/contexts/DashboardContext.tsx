@@ -115,6 +115,81 @@ export const fetchInbounds = () => {
     });
 };
 
+
+type DashboardPage =
+  | "users"
+  | "ssh"
+  | "xray"
+  | "monitor"
+  | "cf-workers"
+  | "domain"
+  | "nodes"
+  | "nodes-usage"
+  | "core"
+  | "backup"
+  | "telegram";
+
+const VALID_PAGES = new Set<string>([
+  "users",
+  "ssh",
+  "xray",
+  "monitor",
+  "cf-workers",
+  "domain",
+  "nodes",
+  "nodes-usage",
+  "core",
+  "backup",
+  "telegram",
+]);
+
+const ACTIVE_PAGE_STORAGE_KEY = "bvpn-active-page";
+
+const getInitialDashboardPage = (): DashboardPage => {
+  try {
+    const hashPage = window.location.hash.replace(/^#\/?/, "").trim();
+    if (hashPage && VALID_PAGES.has(hashPage)) {
+      return hashPage as DashboardPage;
+    }
+    const saved = sessionStorage.getItem(ACTIVE_PAGE_STORAGE_KEY);
+    if (saved && VALID_PAGES.has(saved)) {
+      return saved as DashboardPage;
+    }
+  } catch {
+    // ignore storage/window errors
+  }
+  return "users";
+};
+
+const persistDashboardPage = (page: DashboardPage) => {
+  try {
+    if (page === "users") {
+      sessionStorage.removeItem(ACTIVE_PAGE_STORAGE_KEY);
+      if (window.location.hash) {
+        window.history.replaceState(
+          null,
+          "",
+          window.location.pathname + window.location.search
+        );
+      }
+    } else {
+      sessionStorage.setItem(ACTIVE_PAGE_STORAGE_KEY, page);
+      const nextHash = `#/${page}`;
+      if (window.location.hash !== nextHash) {
+        window.history.replaceState(
+          null,
+          "",
+          `${window.location.pathname}${window.location.search}${nextHash}`
+        );
+      }
+    }
+  } catch {
+    // ignore storage/history errors
+  }
+};
+
+const initialDashboardPage = getInitialDashboardPage();
+
 export const useDashboard = create(
   subscribeWithSelector<DashboardStateType>((set, get) => ({
     version: null,
@@ -130,15 +205,15 @@ export const useDashboard = create(
     loading: true,
     isResetingAllUsage: false,
     isEditingHosts: false,
-    isEditingNodes: false,
-    isShowingNodesUsage: false,
-    isShowingSSHServer: false,
-    isShowingXrayServer: false,
-    isShowingMonitor: false,
-    isShowingCFWorkers: false,
-    isShowingDomain: false,
-    isShowingBackup: false,
-    isShowingTelegram: false,
+    isEditingNodes: initialDashboardPage === "nodes",
+    isShowingNodesUsage: initialDashboardPage === "nodes-usage",
+    isShowingSSHServer: initialDashboardPage === "ssh",
+    isShowingXrayServer: initialDashboardPage === "xray",
+    isShowingMonitor: initialDashboardPage === "monitor",
+    isShowingCFWorkers: initialDashboardPage === "cf-workers",
+    isShowingDomain: initialDashboardPage === "domain",
+    isShowingBackup: initialDashboardPage === "backup",
+    isShowingTelegram: initialDashboardPage === "telegram",
     resetUsageUser: null,
     revokeSubscriptionUser: null,
     filters: {
@@ -147,7 +222,7 @@ export const useDashboard = create(
       sort: "-created_at",
     },
     inbounds: new Map(),
-    isEditingCore: false,
+    isEditingCore: initialDashboardPage === "core",
     refetchUsers: () => {
       fetchUsers(get().filters);
     },
@@ -238,6 +313,7 @@ export const useDashboard = create(
       set({ isShowingTelegram });
     },
     openOnlyPage: (page) => {
+      persistDashboardPage(page);
       set({
         isShowingSSHServer: page === "ssh",
         isShowingXrayServer: page === "xray",
