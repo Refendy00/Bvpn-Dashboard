@@ -14,7 +14,8 @@ export const MaterialIcon: FC<MaterialIconProps> = ({
   className = "",
 }) => (
   <span
-    className={`material-symbols-outlined ${className}`.trim()}
+    className={`material-symbols-outlined notranslate ${className}`.trim()}
+    translate="no"
     aria-hidden="true"
     style={{
       fontSize: `${size}px`,

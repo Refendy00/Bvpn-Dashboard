@@ -30,6 +30,7 @@ import {
 } from "@chakra-ui/react";
 import { useDashboard } from "contexts/DashboardContext";
 import { FC, useCallback, useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { fetch } from "service/http";
 import { MaterialIcon } from "./MaterialIcon";
 
@@ -103,28 +104,30 @@ const getBarColor = (pct: number): string => {
   return "#22C55E";
 };
 
-const getStatusBadge = (acc: CFAccountUsage) => {
+const getStatusBadge = (acc: CFAccountUsage, isEn: boolean) => {
   if (acc.status === "error") {
     return { label: "Error", bg: "rgba(239,68,68,0.16)", color: "#F87171" };
   }
   if (acc.status === "paused") {
-    return { label: "Paused", bg: "rgba(148,163,184,0.16)", color: "#94A3B8" };
+    return { label: isEn ? "Paused" : "Dijeda", bg: "rgba(148,163,184,0.16)", color: "#94A3B8" };
   }
   if (acc.percent >= 100) {
-    return { label: "Limit Habis", bg: "rgba(239,68,68,0.18)", color: "#F87171" };
+    return { label: isEn ? "Limit Reached" : "Limit Habis", bg: "rgba(239,68,68,0.18)", color: "#F87171" };
   }
   if (acc.percent >= 90) {
-    return { label: "Kritis", bg: "rgba(239,68,68,0.16)", color: "#F87171" };
+    return { label: isEn ? "Critical" : "Kritis", bg: "rgba(239,68,68,0.16)", color: "#F87171" };
   }
   if (acc.percent >= 70) {
-    return { label: "Waspada", bg: "rgba(245,158,11,0.16)", color: "#FBBF24" };
+    return { label: isEn ? "Warning" : "Waspada", bg: "rgba(245,158,11,0.16)", color: "#FBBF24" };
   }
-  return { label: "Aman", bg: "rgba(34,197,94,0.16)", color: "#22C55E" };
+  return { label: isEn ? "Healthy" : "Aman", bg: "rgba(34,197,94,0.16)", color: "#22C55E" };
 };
 
 export const CFWorkersDialog: FC = () => {
   const { isShowingCFWorkers } = useDashboard();
   const { colorMode } = useColorMode();
+  const { i18n } = useTranslation();
+  const isEn = (i18n.language || "en").startsWith("en");
   const isDark = colorMode === "dark";
   const toast = useToast();
 
@@ -137,7 +140,6 @@ export const CFWorkersDialog: FC = () => {
   const [confirmDeleteId, setConfirmDeleteId] = useState<number | null>(null);
   const [deletingId, setDeletingId] = useState<number | null>(null);
 
-  // Add account modal state
   const { isOpen, onOpen, onClose } = useDisclosure();
   const [label, setLabel] = useState("");
   const [apiToken, setApiToken] = useState("");
@@ -165,8 +167,13 @@ export const CFWorkersDialog: FC = () => {
       } catch (err: any) {
         if (!silent) {
           toast({
-            title: "Gagal memuat data CF Workers",
-            description: err?.data?.detail || err?.message || "Terjadi kesalahan",
+            title: isEn
+              ? "Failed to load CF Workers data"
+              : "Gagal memuat data CF Workers",
+            description:
+              err?.data?.detail ||
+              err?.message ||
+              (isEn ? "An error occurred" : "Terjadi kesalahan"),
             status: "error",
             duration: 4000,
             isClosable: true,
@@ -177,16 +184,14 @@ export const CFWorkersDialog: FC = () => {
         setRefreshing(false);
       }
     },
-    [toast]
+    [toast, isEn]
   );
 
-  // Initial load when page opens
   useEffect(() => {
     if (!isShowingCFWorkers) return;
     loadUsage(false, false);
   }, [isShowingCFWorkers, loadUsage]);
 
-  // Countdown tick every 1s
   useEffect(() => {
     if (!isShowingCFWorkers) return;
     const id = window.setInterval(() => {
@@ -195,7 +200,6 @@ export const CFWorkersDialog: FC = () => {
     return () => window.clearInterval(id);
   }, [isShowingCFWorkers]);
 
-  // Auto-refresh every 60s (paused when tab is hidden)
   useEffect(() => {
     if (!isShowingCFWorkers || !autoRefresh) return;
     const id = window.setInterval(() => {
@@ -213,8 +217,10 @@ export const CFWorkersDialog: FC = () => {
 
     if (!cleanLabel || !cleanToken) {
       toast({
-        title: "Lengkapi data",
-        description: "Label dan API Token Cloudflare wajib diisi.",
+        title: isEn ? "Incomplete fields" : "Lengkapi data",
+        description: isEn
+          ? "Account label and Cloudflare API Token are required."
+          : "Label dan API Token Cloudflare wajib diisi.",
         status: "warning",
         duration: 3000,
         isClosable: true,
@@ -233,8 +239,12 @@ export const CFWorkersDialog: FC = () => {
         },
       });
       toast({
-        title: "Akun Cloudflare ditambahkan",
-        description: `${cleanLabel} berhasil diverifikasi & disimpan.`,
+        title: isEn
+          ? "Cloudflare account added"
+          : "Akun Cloudflare ditambahkan",
+        description: isEn
+          ? `${cleanLabel} verified and saved.`
+          : `${cleanLabel} berhasil diverifikasi & disimpan.`,
         status: "success",
         duration: 3500,
         isClosable: true,
@@ -247,9 +257,13 @@ export const CFWorkersDialog: FC = () => {
       loadUsage(true, false);
     } catch (err: any) {
       toast({
-        title: "Gagal menambahkan akun",
+        title: isEn ? "Failed to add account" : "Gagal menambahkan akun",
         description:
-          err?.data?.detail || err?.message || "Periksa API Token dan izinnya.",
+          err?.data?.detail ||
+          err?.message ||
+          (isEn
+            ? "Check API Token and its permissions."
+            : "Periksa API Token dan izinnya."),
         status: "error",
         duration: 5000,
         isClosable: true,
@@ -264,7 +278,7 @@ export const CFWorkersDialog: FC = () => {
     try {
       await fetch(`/cf-monitor/accounts/${id}`, { method: "DELETE" });
       toast({
-        title: "Akun dihapus",
+        title: isEn ? "Account removed" : "Akun dihapus",
         status: "info",
         duration: 2500,
         isClosable: true,
@@ -273,8 +287,11 @@ export const CFWorkersDialog: FC = () => {
       loadUsage(true, false);
     } catch (err: any) {
       toast({
-        title: "Gagal menghapus akun",
-        description: err?.data?.detail || err?.message || "Terjadi kesalahan",
+        title: isEn ? "Failed to remove account" : "Gagal menghapus akun",
+        description:
+          err?.data?.detail ||
+          err?.message ||
+          (isEn ? "An error occurred" : "Terjadi kesalahan"),
         status: "error",
         duration: 4000,
         isClosable: true,
@@ -337,7 +354,7 @@ export const CFWorkersDialog: FC = () => {
                   </Badge>
                 </HStack>
                 <Text fontSize="12px" color={textMuted}>
-                  Reset kuota harian dalam{" "}
+                  {isEn ? "Daily quota resets in " : "Reset kuota harian dalam "}
                   <Text
                     as="span"
                     fontWeight="700"
@@ -368,7 +385,11 @@ export const CFWorkersDialog: FC = () => {
                 }
                 onClick={() => setAutoRefresh((v) => !v)}
               >
-                {autoRefresh ? "Pause Auto" : "Auto 60s"}
+                {autoRefresh
+                  ? isEn
+                    ? "Pause Auto"
+                    : "Jeda Auto"
+                  : "Auto 60s"}
               </Button>
               <Button
                 size="sm"
@@ -394,7 +415,7 @@ export const CFWorkersDialog: FC = () => {
                 leftIcon={<MaterialIcon name="add" size={16} />}
                 onClick={onOpen}
               >
-                Tambah Akun
+                {isEn ? "Add Account" : "Tambah Akun"}
               </Button>
             </Flex>
           </Flex>
@@ -413,7 +434,9 @@ export const CFWorkersDialog: FC = () => {
               <HStack spacing={3}>
                 <Spinner size="sm" color="#5865F2" />
                 <Text fontSize="13px" color={textMuted}>
-                  Mengambil data Cloudflare Workers...
+                  {isEn
+                    ? "Loading Cloudflare Workers usage..."
+                    : "Mengambil data Cloudflare Workers..."}
                 </Text>
               </HStack>
             </Flex>
@@ -430,52 +453,109 @@ export const CFWorkersDialog: FC = () => {
             >
               <SimpleGrid columns={{ base: 2, md: 4 }} spacing={4} mb={4}>
                 <Box>
-                  <Text fontSize="11px" fontWeight="600" color={textMuted} textTransform="uppercase">
-                    Total Request Hari Ini
+                  <Text
+                    fontSize="11px"
+                    fontWeight="600"
+                    color={textMuted}
+                    textTransform="uppercase"
+                  >
+                    {isEn ? "Total Requests Today" : "Total Request Hari Ini"}
                   </Text>
-                  <Text fontSize="20px" fontWeight="700" color={textPrimary} className="tabular-nums">
+                  <Text
+                    fontSize="20px"
+                    fontWeight="700"
+                    color={textPrimary}
+                    className="tabular-nums"
+                  >
                     {fmtNum(summary.total_requests)}
                   </Text>
-                  <Text fontSize="11px" color={textMuted} className="tabular-nums">
-                    dari {fmtNum(summary.total_limit)} ({summary.percent.toFixed(1)}%)
+                  <Text
+                    fontSize="11px"
+                    color={textMuted}
+                    className="tabular-nums"
+                  >
+                    {isEn ? "of" : "dari"} {fmtNum(summary.total_limit)} (
+                    {summary.percent.toFixed(1)}%)
                   </Text>
                 </Box>
                 <Box>
-                  <Text fontSize="11px" fontWeight="600" color={textMuted} textTransform="uppercase">
-                    Sisa Kuota Gabungan
+                  <Text
+                    fontSize="11px"
+                    fontWeight="600"
+                    color={textMuted}
+                    textTransform="uppercase"
+                  >
+                    {isEn ? "Combined Remaining" : "Sisa Kuota Gabungan"}
                   </Text>
-                  <Text fontSize="20px" fontWeight="700" color="#22C55E" className="tabular-nums">
+                  <Text
+                    fontSize="20px"
+                    fontWeight="700"
+                    color="#22C55E"
+                    className="tabular-nums"
+                  >
                     {fmtNum(summary.total_remaining)}
                   </Text>
                   <Text fontSize="11px" color={textMuted}>
-                    requests tersisa
+                    {isEn ? "requests remaining" : "requests tersisa"}
                   </Text>
                 </Box>
                 <Box>
-                  <Text fontSize="11px" fontWeight="600" color={textMuted} textTransform="uppercase">
-                    Akun Terpantau
+                  <Text
+                    fontSize="11px"
+                    fontWeight="600"
+                    color={textMuted}
+                    textTransform="uppercase"
+                  >
+                    {isEn ? "Monitored Accounts" : "Akun Terpantau"}
                   </Text>
-                  <Text fontSize="20px" fontWeight="700" color={textPrimary} className="tabular-nums">
+                  <Text
+                    fontSize="20px"
+                    fontWeight="700"
+                    color={textPrimary}
+                    className="tabular-nums"
+                  >
                     {summary.active_accounts}{" "}
-                    <Text as="span" fontSize="13px" fontWeight="500" color={textMuted}>
+                    <Text
+                      as="span"
+                      fontSize="13px"
+                      fontWeight="500"
+                      color={textMuted}
+                    >
                       / {summary.total_accounts}
                     </Text>
                   </Text>
-                  <Text fontSize="11px" color={summary.error_accounts > 0 ? "#F87171" : textMuted}>
+                  <Text
+                    fontSize="11px"
+                    color={summary.error_accounts > 0 ? "#F87171" : textMuted}
+                  >
                     {summary.error_accounts > 0
-                      ? `${summary.error_accounts} akun error`
-                      : "Semua token sehat"}
+                      ? isEn
+                        ? `${summary.error_accounts} account error(s)`
+                        : `${summary.error_accounts} akun error`
+                      : isEn
+                        ? "All tokens healthy"
+                        : "Semua token sehat"}
                   </Text>
                 </Box>
                 <Box>
-                  <Text fontSize="11px" fontWeight="600" color={textMuted} textTransform="uppercase">
-                    Sumber Data
+                  <Text
+                    fontSize="11px"
+                    fontWeight="600"
+                    color={textMuted}
+                    textTransform="uppercase"
+                  >
+                    {isEn ? "Data Source" : "Sumber Data"}
                   </Text>
-                  <Text fontSize="14px" fontWeight="600" color={textPrimary} mt={1}>
+                  <Text
+                    fontSize="14px"
+                    fontWeight="600"
+                    color={textPrimary}
+                    mt={1}
+                  >
                     {data?.cached ? "Cache (60s)" : "Live GraphQL"}
                   </Text>
                   <Text fontSize="11px" color={textMuted}>
-                    Delay alami CF ~1–3 mnt
+                    {isEn ? "CF natural delay ~1–3m" : "Delay alami CF ~1–3 mnt"}
                   </Text>
                 </Box>
               </SimpleGrid>
@@ -525,12 +605,14 @@ export const CFWorkersDialog: FC = () => {
                 <MaterialIcon name="cloud_queue" size={28} />
               </Flex>
               <Text fontSize="16px" fontWeight="700" color={textPrimary}>
-                Belum ada akun Cloudflare Workers
+                {isEn
+                  ? "No Cloudflare Workers accounts yet"
+                  : "Belum ada akun Cloudflare Workers"}
               </Text>
               <Text fontSize="13px" color={textMuted} maxW="460px">
-                Tambahkan API Token read-only Cloudflare untuk memantau kuota
-                harian 100.000 requests/hari dari banyak akun sekaligus di satu
-                halaman.
+                {isEn
+                  ? "Add read-only Cloudflare API Tokens to monitor the 100,000 requests/day Free Tier quota across multiple accounts in one place."
+                  : "Tambahkan API Token read-only Cloudflare untuk memantau kuota harian 100.000 requests/hari dari banyak akun sekaligus di satu halaman."}
               </Text>
               <Button
                 mt={1}
@@ -543,7 +625,7 @@ export const CFWorkersDialog: FC = () => {
                 leftIcon={<MaterialIcon name="add" size={17} />}
                 onClick={onOpen}
               >
-                Tambah Akun Cloudflare
+                {isEn ? "Add Cloudflare Account" : "Tambah Akun Cloudflare"}
               </Button>
             </Flex>
           )}
@@ -552,7 +634,7 @@ export const CFWorkersDialog: FC = () => {
           {accounts.length > 0 && (
             <SimpleGrid columns={{ base: 1, md: 2, xl: 3 }} spacing={4}>
               {accounts.map((acc) => {
-                const badge = getStatusBadge(acc);
+                const badge = getStatusBadge(acc, isEn);
                 const barColor = getBarColor(acc.percent);
                 const isExpanded = !!expandedIds[acc.id];
                 const isConfirming = confirmDeleteId === acc.id;
@@ -616,7 +698,10 @@ export const CFWorkersDialog: FC = () => {
                           border="1px solid rgba(239, 68, 68, 0.25)"
                         >
                           <Text fontSize="12px" color="#F87171">
-                            {acc.error || "Gagal mengambil data dari Cloudflare."}
+                            {acc.error ||
+                              (isEn
+                                ? "Failed to fetch data from Cloudflare."
+                                : "Gagal mengambil data dari Cloudflare.")}
                           </Text>
                         </Box>
                       ) : (
@@ -678,7 +763,10 @@ export const CFWorkersDialog: FC = () => {
                               color={textMuted}
                               className="tabular-nums"
                             >
-                              <span>Sisa: {fmtNum(acc.remaining)}</span>
+                              <span>
+                                {isEn ? "Remaining" : "Sisa"}:{" "}
+                                {fmtNum(acc.remaining)}
+                              </span>
                               <span>
                                 Subreq: {fmtNum(acc.subrequests_today)} • Err:{" "}
                                 {fmtNum(acc.errors_today)}
@@ -705,7 +793,9 @@ export const CFWorkersDialog: FC = () => {
                                 }
                                 onClick={() => toggleExpand(acc.id)}
                               >
-                                Detail Worker ({acc.scripts.length})
+                                {isEn
+                                  ? `Worker Scripts (${acc.scripts.length})`
+                                  : `Detail Worker (${acc.scripts.length})`}
                               </Button>
                               <Collapse in={isExpanded} animateOpacity>
                                 <VStack
@@ -778,19 +868,19 @@ export const CFWorkersDialog: FC = () => {
                             isLoading={deletingId === acc.id}
                             onClick={() => handleDeleteAccount(acc.id)}
                           >
-                            Yakin Hapus
+                            {isEn ? "Confirm" : "Yakin Hapus"}
                           </Button>
                           <Button
                             size="xs"
                             variant="ghost"
                             onClick={() => setConfirmDeleteId(null)}
                           >
-                            Batal
+                            {isEn ? "Cancel" : "Batal"}
                           </Button>
                         </HStack>
                       ) : (
                         <IconButton
-                          aria-label="Hapus akun"
+                          aria-label={isEn ? "Delete account" : "Hapus akun"}
                           size="xs"
                           variant="ghost"
                           color={textMuted}
@@ -821,7 +911,9 @@ export const CFWorkersDialog: FC = () => {
             mx={3}
           >
             <ModalHeader fontSize="16px" color={textPrimary} pb={2}>
-              Tambah Akun Cloudflare Workers
+              {isEn
+                ? "Add Cloudflare Workers Account"
+                : "Tambah Akun Cloudflare Workers"}
             </ModalHeader>
             <ModalCloseButton />
             <ModalBody>
@@ -836,7 +928,9 @@ export const CFWorkersDialog: FC = () => {
                   color={textMuted}
                 >
                   <Text fontWeight="600" color={textPrimary} mb={1}>
-                    Izin Minimal API Token (Read-Only):
+                    {isEn
+                      ? "Required API Token Permissions (Read-Only):"
+                      : "Izin Minimal API Token (Read-Only):"}
                   </Text>
                   <Text>• Account → Account Analytics → Read</Text>
                   <Text>• Account → Account Settings → Read</Text>
@@ -844,13 +938,17 @@ export const CFWorkersDialog: FC = () => {
 
                 <FormControl isRequired>
                   <FormLabel fontSize="12px" color={textMuted} mb={1}>
-                    Label Akun
+                    {isEn ? "Account Label" : "Label Akun"}
                   </FormLabel>
                   <Input
                     size="sm"
                     h="38px"
                     borderRadius="8px"
-                    placeholder="Contoh: Akun VPN 1 - loh.my.id"
+                    placeholder={
+                      isEn
+                        ? "e.g. VPN Account 1 - domain.com"
+                        : "Contoh: Akun VPN 1 - loh.my.id"
+                    }
                     value={label}
                     onChange={(e) => setLabel(e.target.value)}
                     bg={subBg}
@@ -867,7 +965,11 @@ export const CFWorkersDialog: FC = () => {
                       h="38px"
                       borderRadius="8px"
                       type={showToken ? "text" : "password"}
-                      placeholder="Tempel API Token Cloudflare..."
+                      placeholder={
+                        isEn
+                          ? "Paste Cloudflare API Token..."
+                          : "Tempel API Token Cloudflare..."
+                      }
                       value={apiToken}
                       onChange={(e) => setApiToken(e.target.value)}
                       bg={subBg}
@@ -892,7 +994,9 @@ export const CFWorkersDialog: FC = () => {
 
                 <FormControl>
                   <FormLabel fontSize="12px" color={textMuted} mb={1}>
-                    Limit Harian (default Free Tier: 100000)
+                    {isEn
+                      ? "Daily Limit (Free Tier default: 100000)"
+                      : "Limit Harian (default Free Tier: 100000)"}
                   </FormLabel>
                   <Input
                     size="sm"
@@ -910,7 +1014,7 @@ export const CFWorkersDialog: FC = () => {
             </ModalBody>
             <ModalFooter gap={2}>
               <Button size="sm" variant="ghost" onClick={onClose}>
-                Batal
+                {isEn ? "Cancel" : "Batal"}
               </Button>
               <Button
                 size="sm"
@@ -918,10 +1022,10 @@ export const CFWorkersDialog: FC = () => {
                 color="#FFFFFF"
                 _hover={{ bg: "#4752C4" }}
                 isLoading={submitting}
-                loadingText="Memverifikasi..."
+                loadingText={isEn ? "Verifying..." : "Memverifikasi..."}
                 onClick={handleAddAccount}
               >
-                Simpan & Verifikasi
+                {isEn ? "Save & Verify" : "Simpan & Verifikasi"}
               </Button>
             </ModalFooter>
           </ModalContent>
