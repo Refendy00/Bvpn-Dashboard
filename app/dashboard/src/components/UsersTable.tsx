@@ -267,13 +267,44 @@ const thBaseProps = {
 
 type FilterStatus = "active" | "disabled" | "limited" | "expired" | "on_hold";
 
+
+const GroupBadge: FC<{ group?: { name: string; color: string } }> = ({ group }) => {
+  if (!group) return null;
+  const c = group.color || "#5865F2";
+  return (
+    <Box
+      as="span"
+      display="inline-flex"
+      alignItems="center"
+      gap="4px"
+      px="7px"
+      h="18px"
+      borderRadius="full"
+      fontSize="10.5px"
+      fontWeight="600"
+      lineHeight="1"
+      bg={`${c}1F`}
+      color={c}
+      border={`1px solid ${c}44`}
+      whiteSpace="nowrap"
+      flexShrink={0}
+    >
+      <Box as="span" w="5px" h="5px" borderRadius="full" bg={c} />
+      <span>{group.name}</span>
+    </Box>
+  );
+};
+
 export const UsersTable: FC<UsersTableProps> = () => {
   const {
     filters,
     users: { users, total },
     onEditingUser,
     onFilterChange,
+    groups,
   } = useDashboard();
+
+  const groupMap = new Map(groups.map((g) => [g.id, g]));
   const { t } = useTranslation();
   const [expandedUser, setExpandedUser] = useState<string | null>(null);
 
@@ -575,6 +606,7 @@ export const UsersTable: FC<UsersTableProps> = () => {
                                   expiryDate={user.expire}
                                   status={user.status}
                                 />
+                                <GroupBadge group={user.group_id ? groupMap.get(user.group_id) : undefined} />
                                 <OnlineStatus lastOnline={user.online_at} />
                               </HStack>
 
@@ -727,6 +759,7 @@ export const UsersTable: FC<UsersTableProps> = () => {
                     >
                       {user.username}
                     </Text>
+                    <GroupBadge group={user.group_id ? groupMap.get(user.group_id) : undefined} />
                     <OnlineStatus lastOnline={user.online_at} />
                   </HStack>
                 </Box>

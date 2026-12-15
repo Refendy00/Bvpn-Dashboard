@@ -237,7 +237,7 @@ export const Login: FC = () => {
                       color="#687086"
                       _dark={{ color: "#8F8FA0" }}
                     >
-                      {version ? `v${version}` : "v1.0.7"}
+                      {version ? `v${version}` : "v1.0.8"}
                     </Text>
                   </Flex>
                 </HStack>

@@ -6,7 +6,7 @@
 
 **All-in-One Self-Hosted VPN Panel for Xray (VMess · VLESS · Trojan) & SSH-WS over Port 80 / 443**
 
-[![Version](https://img.shields.io/badge/version-v1.0.7-5865F2?style=for-the-badge)](https://github.com/Refendy00/Bvpn-Dashboard/releases)
+[![Version](https://img.shields.io/badge/version-v1.0.8-5865F2?style=for-the-badge)](https://github.com/Refendy00/Bvpn-Dashboard/releases)
 [![Docker Hub](https://img.shields.io/badge/Docker%20Hub-anjayaheli%2Fbvpn--dashboard-2496ED?style=for-the-badge&logo=docker&logoColor=white)](https://hub.docker.com/r/anjayaheli/bvpn-dashboard)
 [![Platform](https://img.shields.io/badge/OS-Ubuntu%20%7C%20Debian-4EDEA3?style=for-the-badge&logo=linux&logoColor=141824)](#quick-install)
 [![License](https://img.shields.io/badge/License-AGPL--3.0-blue?style=for-the-badge)](LICENSE)
