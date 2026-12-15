@@ -379,5 +379,6 @@ class UserGroup(Base):
     description = Column(String(256), nullable=True)
     default_data_limit = Column(BigInteger, nullable=True)
     default_expire_days = Column(Integer, nullable=True)
+    default_max_ip = Column(Integer, nullable=True)
     created_at = Column(DateTime, default=datetime.utcnow)
     users = relationship("User", back_populates="group")

@@ -31,6 +31,7 @@ class GroupCreateRequest(BaseModel):
     description: Optional[str] = Field(default=None, max_length=256)
     default_data_limit: Optional[int] = Field(default=None, ge=0)
     default_expire_days: Optional[int] = Field(default=None, ge=0, le=3650)
+    default_max_ip: Optional[int] = Field(default=None, ge=0, le=100)
 
 
 class GroupUpdateRequest(BaseModel):
@@ -39,6 +40,7 @@ class GroupUpdateRequest(BaseModel):
     description: Optional[str] = Field(default=None, max_length=256)
     default_data_limit: Optional[int] = Field(default=None, ge=0)
     default_expire_days: Optional[int] = Field(default=None, ge=0, le=3650)
+    default_max_ip: Optional[int] = Field(default=None, ge=0, le=100)
 
 
 class GroupMembersRequest(BaseModel):
@@ -83,6 +85,7 @@ def _build_group_stats(db, admin: Admin) -> List[Dict[str, Any]]:
                 "description": g.description or "",
                 "default_data_limit": g.default_data_limit,
                 "default_expire_days": g.default_expire_days,
+                "default_max_ip": g.default_max_ip,
                 "created_at": g.created_at.isoformat() + "Z" if g.created_at else None,
                 "total_users": len(members),
                 "active_users": active_cnt,
@@ -119,6 +122,9 @@ def create_group(
             ),
             default_expire_days=(
                 payload.default_expire_days if payload.default_expire_days else None
+            ),
+            default_max_ip=(
+                payload.default_max_ip if payload.default_max_ip else None
             ),
         )
         db.add(g)
@@ -157,6 +163,10 @@ def update_group(
         if payload.default_expire_days is not None:
             g.default_expire_days = (
                 payload.default_expire_days if payload.default_expire_days > 0 else None
+            )
+        if payload.default_max_ip is not None:
+            g.default_max_ip = (
+                payload.default_max_ip if payload.default_max_ip > 0 else None
             )
         try:
             db.commit()

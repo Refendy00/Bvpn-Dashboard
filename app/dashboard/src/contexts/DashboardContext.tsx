@@ -14,6 +14,7 @@ export type UserGroupItem = {
   description: string;
   default_data_limit?: number | null;
   default_expire_days?: number | null;
+  default_max_ip?: number | null;
   created_at?: string | null;
   total_users: number;
   active_users: number;

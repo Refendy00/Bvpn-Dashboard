@@ -76,6 +76,7 @@ export const GroupsDialog: FC = () => {
   const [description, setDescription] = useState("");
   const [quotaGb, setQuotaGb] = useState("");
   const [expireDays, setExpireDays] = useState("");
+  const [maxIp, setMaxIp] = useState("");
   const [saving, setSaving] = useState(false);
 
   // Manage Members Modal
@@ -114,6 +115,7 @@ export const GroupsDialog: FC = () => {
     setDescription("");
     setQuotaGb("");
     setExpireDays("");
+    setMaxIp("");
     onOpen();
   };
 
@@ -126,6 +128,7 @@ export const GroupsDialog: FC = () => {
       g.default_data_limit ? String(Math.round(g.default_data_limit / GB)) : ""
     );
     setExpireDays(g.default_expire_days ? String(g.default_expire_days) : "");
+    setMaxIp(g.default_max_ip ? String(g.default_max_ip) : "");
     onOpen();
   };
 
@@ -143,6 +146,7 @@ export const GroupsDialog: FC = () => {
 
     const parsedGb = parseFloat(quotaGb);
     const parsedDays = parseInt(expireDays, 10);
+    const parsedMaxIp = parseInt(maxIp, 10);
     const body = {
       name: cleanName,
       color,
@@ -153,6 +157,8 @@ export const GroupsDialog: FC = () => {
           : 0,
       default_expire_days:
         Number.isFinite(parsedDays) && parsedDays > 0 ? parsedDays : 0,
+      default_max_ip:
+        Number.isFinite(parsedMaxIp) && parsedMaxIp > 0 ? parsedMaxIp : 0,
     };
 
     setSaving(true);
@@ -477,7 +483,7 @@ export const GroupsDialog: FC = () => {
                       </Flex>
 
                       {/* Presets if any */}
-                      {(g.default_data_limit || g.default_expire_days) && (
+                      {(g.default_data_limit || g.default_expire_days || g.default_max_ip) && (
                         <Flex gap={1.5} flexWrap="wrap">
                           {g.default_data_limit ? (
                             <Badge
@@ -509,6 +515,21 @@ export const GroupsDialog: FC = () => {
                             >
                               {isEn ? "Duration" : "Durasi"}:{" "}
                               {g.default_expire_days} {isEn ? "days" : "hari"}
+                            </Badge>
+                          ) : null}
+                          {g.default_max_ip ? (
+                            <Badge
+                              fontSize="10.5px"
+                              px={2}
+                              py={0.5}
+                              borderRadius="md"
+                              bg={subBg}
+                              color={textMuted}
+                              border="1px solid"
+                              borderColor={cardBorder}
+                              textTransform="none"
+                            >
+                              Max IP: {g.default_max_ip}
                             </Badge>
                           ) : null}
                         </Flex>
@@ -718,10 +739,10 @@ export const GroupsDialog: FC = () => {
                   />
                 </FormControl>
 
-                <SimpleGrid columns={2} spacing={3}>
+                <SimpleGrid columns={{ base: 1, sm: 3 }} spacing={3}>
                   <FormControl>
                     <FormLabel fontSize="12px" color={textMuted} mb={1}>
-                      {isEn ? "Default Quota (GB)" : "Kuota Default (GB)"}
+                      {isEn ? "Quota (GB)" : "Kuota (GB)"}
                     </FormLabel>
                     <Input
                       size="sm"
@@ -729,7 +750,7 @@ export const GroupsDialog: FC = () => {
                       borderRadius="8px"
                       type="number"
                       min={0}
-                      placeholder={isEn ? "Unlimited" : "Unlimited"}
+                      placeholder="Unlimited"
                       value={quotaGb}
                       onChange={(e) => setQuotaGb(e.target.value)}
                       bg={subBg}
@@ -738,7 +759,7 @@ export const GroupsDialog: FC = () => {
                   </FormControl>
                   <FormControl>
                     <FormLabel fontSize="12px" color={textMuted} mb={1}>
-                      {isEn ? "Default Duration (Days)" : "Durasi Default (Hari)"}
+                      {isEn ? "Duration (Days)" : "Durasi (Hari)"}
                     </FormLabel>
                     <Input
                       size="sm"
@@ -746,9 +767,27 @@ export const GroupsDialog: FC = () => {
                       borderRadius="8px"
                       type="number"
                       min={0}
-                      placeholder="30"
+                      placeholder={isEn ? "Optional" : "Opsional"}
                       value={expireDays}
                       onChange={(e) => setExpireDays(e.target.value)}
+                      bg={subBg}
+                      borderColor={cardBorder}
+                    />
+                  </FormControl>
+                  <FormControl>
+                    <FormLabel fontSize="12px" color={textMuted} mb={1}>
+                      {isEn ? "Default Max IP" : "Max IP Default"}
+                    </FormLabel>
+                    <Input
+                      size="sm"
+                      h="38px"
+                      borderRadius="8px"
+                      type="number"
+                      min={0}
+                      max={100}
+                      placeholder="Unlimited"
+                      value={maxIp}
+                      onChange={(e) => setMaxIp(e.target.value)}
                       bg={subBg}
                       borderColor={cardBorder}
                     />
