@@ -103,7 +103,7 @@ def list_groups(admin: Admin = Depends(Admin.get_current)):
 @router.post("")
 def create_group(
     payload: GroupCreateRequest,
-    admin: Admin = Depends(Admin.get_current),
+    admin: Admin = Depends(Admin.check_sudo_admin),
 ):
     name = payload.name.strip()
     if not name:
@@ -135,7 +135,7 @@ def create_group(
 def update_group(
     group_id: int,
     payload: GroupUpdateRequest,
-    admin: Admin = Depends(Admin.get_current),
+    admin: Admin = Depends(Admin.check_sudo_admin),
 ):
     with GetDB() as db:
         g = db.query(UserGroup).filter(UserGroup.id == group_id).first()
@@ -169,7 +169,7 @@ def update_group(
 @router.delete("/{group_id}")
 def delete_group(
     group_id: int,
-    admin: Admin = Depends(Admin.get_current),
+    admin: Admin = Depends(Admin.check_sudo_admin),
 ):
     with GetDB() as db:
         g = db.query(UserGroup).filter(UserGroup.id == group_id).first()

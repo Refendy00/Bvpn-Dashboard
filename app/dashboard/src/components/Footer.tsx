@@ -23,7 +23,7 @@ export const Footer: FC<BoxProps> = (props) => {
         >
           Bvpn
         </Link>{" "}
-        {`v${version || "1.0.6"}`}
+        {`v${version || "1.0.7"}`}
       </Text>
     </Box>
   );

@@ -26,6 +26,7 @@ import {
   useToast,
 } from "@chakra-ui/react";
 import { UserGroupItem, useDashboard } from "contexts/DashboardContext";
+import useGetUser from "hooks/useGetUser";
 import { FC, useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { fetch } from "service/http";
@@ -55,6 +56,8 @@ export const GroupsDialog: FC = () => {
     openOnlyPage,
     refetchUsers,
   } = useDashboard();
+  const { userData: currentAdmin } = useGetUser();
+  const isSudo = Boolean(currentAdmin?.is_sudo);
   const { colorMode } = useColorMode();
   const { i18n } = useTranslation();
   const isEn = (i18n.language || "en").startsWith("en");
@@ -348,6 +351,7 @@ export const GroupsDialog: FC = () => {
               >
                 Refresh
               </Button>
+{isSudo && (
               <Button
                 size="sm"
                 h="34px"
@@ -360,6 +364,7 @@ export const GroupsDialog: FC = () => {
               >
                 {isEn ? "Create Group" : "Buat Grup"}
               </Button>
+              )}
             </Flex>
           </Flex>
 
@@ -397,6 +402,7 @@ export const GroupsDialog: FC = () => {
                   ? "Create groups like VIP, Family, Trial, or Reseller to filter users in 1 click and track combined traffic."
                   : "Buat grup seperti VIP, Keluarga, Trial, atau Reseller untuk filter user 1 klik dan pantau total trafik per grup."}
               </Text>
+{isSudo && (
               <Button
                 mt={1}
                 size="sm"
@@ -410,6 +416,7 @@ export const GroupsDialog: FC = () => {
               >
                 {isEn ? "Create First Group" : "Buat Grup Pertama"}
               </Button>
+              )}
             </Flex>
           ) : (
             <SimpleGrid columns={{ base: 1, md: 2, xl: 3 }} spacing={4}>
@@ -577,6 +584,7 @@ export const GroupsDialog: FC = () => {
                         >
                           {isEn ? "Members" : "Anggota"}
                         </Button>
+{isSudo && (
                         <IconButton
                           aria-label="Edit group"
                           size="xs"
@@ -585,9 +593,11 @@ export const GroupsDialog: FC = () => {
                           icon={<MaterialIcon name="edit" size={15} />}
                           onClick={() => openEditModal(g)}
                         />
+                        )}
                       </Flex>
 
-                      {isConfirming ? (
+{isSudo && (
+                      isConfirming ? (
                         <HStack spacing={1}>
                           <Button
                             size="xs"
@@ -618,6 +628,7 @@ export const GroupsDialog: FC = () => {
                           icon={<MaterialIcon name="delete_outline" size={16} />}
                           onClick={() => setConfirmDeleteId(g.id)}
                         />
+                      )
                       )}
                     </Flex>
                   </Box>
