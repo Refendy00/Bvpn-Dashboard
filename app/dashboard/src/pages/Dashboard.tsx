@@ -1,5 +1,7 @@
 import { Flex } from "@chakra-ui/react";
+import { AdminsDialog } from "components/AdminsDialog";
 import { BackupDialog } from "components/BackupDialog";
+import { GroupsDialog } from "components/GroupsDialog";
 import { CoreSettingsModal } from "components/CoreSettingsModal";
 import { DeleteUserModal } from "components/DeleteUserModal";
 import { DomainDialog } from "components/DomainDialog";
@@ -46,6 +48,8 @@ export const Dashboard: FC = () => {
     isEditingCore,
     isShowingBackup,
     isShowingTelegram,
+    isShowingGroups,
+    isShowingAdmins,
   } = useDashboard();
 
   const isUsersView =
@@ -58,10 +62,13 @@ export const Dashboard: FC = () => {
     !isShowingNodesUsage &&
     !isEditingCore &&
     !isShowingBackup &&
-    !isShowingTelegram;
+    !isShowingTelegram &&
+    !isShowingGroups &&
+    !isShowingAdmins;
 
   useEffect(() => {
     useDashboard.getState().refetchUsers();
+    useDashboard.getState().fetchGroups();
     fetchInbounds();
   }, []);
 
@@ -120,6 +127,8 @@ export const Dashboard: FC = () => {
           <CoreSettingsModal />
           <BackupDialog />
           <TelegramDialog />
+          <GroupsDialog />
+          <AdminsDialog />
         </Flex>
 
         <Footer />

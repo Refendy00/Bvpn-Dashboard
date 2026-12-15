@@ -48,6 +48,8 @@ export const Sidebar: FC<SidebarProps> = ({
     isEditingCore,
     isShowingBackup,
     isShowingTelegram,
+    isShowingGroups,
+    isShowingAdmins,
     openOnlyPage,
     onResetAllUsage,
   } = useDashboard();
@@ -59,7 +61,7 @@ export const Sidebar: FC<SidebarProps> = ({
       isShowingMonitor ||
       isShowingCFWorkers,
     network: isShowingDomain || isEditingNodes || isShowingNodesUsage,
-    system: isEditingCore || isShowingBackup || isShowingTelegram,
+    system: isEditingCore || isShowingBackup || isShowingTelegram || isShowingAdmins,
   }));
 
   const closeAllGroups = () => {
@@ -90,7 +92,9 @@ export const Sidebar: FC<SidebarProps> = ({
     !isShowingNodesUsage &&
     !isEditingCore &&
     !isShowingBackup &&
-    !isShowingTelegram;
+    !isShowingTelegram &&
+    !isShowingGroups &&
+    !isShowingAdmins;
 
   const subItemBase = {
     as: "button" as const,
@@ -362,6 +366,65 @@ export const Sidebar: FC<SidebarProps> = ({
             </Box>
           </Tooltip>
 
+          {/* Groups */}
+          <Tooltip label={isEn ? "Groups" : "Grup"} placement="right" isDisabled={!isRail}>
+            <Box
+              as="button"
+              type="button"
+              w="full"
+              h="40px"
+              px={isRail ? 0 : 2.5}
+              borderRadius="8px"
+              display="flex"
+              alignItems="center"
+              justifyContent={isRail ? "center" : "flex-start"}
+              gap={2.5}
+              fontSize="13.5px"
+              fontWeight={isShowingGroups ? "600" : "500"}
+              position="relative"
+              transition="all 120ms ease-out"
+              bg={isShowingGroups ? "rgba(88, 101, 242, 0.14)" : "transparent"}
+              color={isShowingGroups ? "#4338CA" : "#4A5065"}
+              _hover={{
+                bg: isShowingGroups ? "rgba(88, 101, 242, 0.18)" : "#EEF1F8",
+                color: isShowingGroups ? "#4338CA" : "#141824",
+              }}
+              _dark={{
+                bg: isShowingGroups ? "rgba(88, 101, 242, 0.18)" : "transparent",
+                color: isShowingGroups ? "#FFFFFF" : "#B8BBD0",
+                _hover: {
+                  bg: isShowingGroups ? "rgba(88, 101, 242, 0.24)" : "#232836",
+                  color: "#FFFFFF",
+                },
+              }}
+              _before={
+                isShowingGroups && !isRail
+                  ? {
+                      content: '""',
+                      position: "absolute",
+                      left: 0,
+                      top: "6px",
+                      bottom: "6px",
+                      width: "3px",
+                      borderRadius: "0 3px 3px 0",
+                      bg: "#5865F2",
+                      _dark: { bg: "#7C87FF" },
+                    }
+                  : undefined
+              }
+              onClick={() => runAction(() => openOnlyPage("groups"))}
+            >
+              <Box
+                display="inline-flex"
+                color={isShowingGroups ? "#5865F2" : "inherit"}
+                _dark={{ color: isShowingGroups ? "#BEC2FF" : "inherit" }}
+              >
+                <MaterialIcon name="groups" size={19} />
+              </Box>
+              {!isRail && <Text isTruncated>{isEn ? "Groups" : "Grup"}</Text>}
+            </Box>
+          </Tooltip>
+
           {/* Sudo Admin Groups */}
           {isSudo && !isRail && (
             <>
@@ -566,6 +629,16 @@ export const Sidebar: FC<SidebarProps> = ({
                   <VStack align="stretch" spacing={0.5} pl={3.5} mt={0.5}>
                     <Box
                       {...subItemBase}
+                      bg={isShowingAdmins ? "rgba(88, 101, 242, 0.16)" : undefined}
+                      onClick={() => runAction(() => openOnlyPage("admins"))}
+                    >
+                      <Flex align="center" gap={2.5}>
+                        <MaterialIcon name="admin_panel_settings" size={17} />
+                        <span>{isEn ? "Admins" : "Admin"}</span>
+                      </Flex>
+                    </Box>
+                    <Box
+                      {...subItemBase}
                       bg={isEditingCore ? "rgba(88, 101, 242, 0.16)" : undefined}
                       onClick={() => runAction(() => openOnlyPage("core"))}
                     >
@@ -686,6 +759,14 @@ export const Sidebar: FC<SidebarProps> = ({
                   onClick={() => runAction(() => openOnlyPage("telegram"))}
                 >
                   <MaterialIcon name="send" size={19} />
+                </Box>
+              </Tooltip>
+              <Tooltip label="Admins" placement="right">
+                <Box
+                  {...railBtnProps}
+                  onClick={() => runAction(() => openOnlyPage("admins"))}
+                >
+                  <MaterialIcon name="admin_panel_settings" size={19} />
                 </Box>
               </Tooltip>
               <Tooltip label="Core Settings" placement="right">

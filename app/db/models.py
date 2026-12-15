@@ -88,6 +88,8 @@ class User(Base):
     on_hold_timeout = Column(DateTime, nullable=True, default=None)
     # Max simultaneous devices (distinct client IPs) for Xray proxies; NULL = unlimited.
     xray_max_ip = Column(Integer, nullable=True, default=None)
+    group_id = Column(Integer, ForeignKey("user_groups.id", ondelete="SET NULL"), nullable=True, index=True)
+    group = relationship("UserGroup", back_populates="users")
 
     # * Positive values: User will be deleted after the value of this field in days automatically.
     # * Negative values: User won't be deleted automatically at all.
@@ -366,3 +368,16 @@ class CFWorkerAccount(Base):
     daily_limit = Column(Integer, nullable=False, default=100000)
     is_active = Column(Boolean, nullable=False, default=True)
     created_at = Column(DateTime, default=datetime.utcnow)
+
+
+class UserGroup(Base):
+    __tablename__ = "user_groups"
+
+    id = Column(Integer, primary_key=True, index=True)
+    name = Column(String(64), unique=True, nullable=False, index=True)
+    color = Column(String(24), nullable=False, default="#5865F2")
+    description = Column(String(256), nullable=True)
+    default_data_limit = Column(BigInteger, nullable=True)
+    default_expire_days = Column(Integer, nullable=True)
+    created_at = Column(DateTime, default=datetime.utcnow)
+    users = relationship("User", back_populates="group")

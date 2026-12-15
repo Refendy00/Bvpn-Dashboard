@@ -233,6 +233,7 @@ def get_users(db: Session,
               admins: Optional[List[str]] = None,
               reset_strategy: Optional[Union[UserDataLimitResetStrategy, list]] = None,
               mode: Optional[str] = None,
+              group_id: Optional[int] = None,
               return_with_count: bool = False) -> Union[List[User], Tuple[List[User], int]]:
     """
     Retrieves users based on various filters and options.
@@ -283,6 +284,12 @@ def get_users(db: Session,
         query = query.filter(User.proxies.any(Proxy.type == ProxyTypes.SSH))
     elif mode == "xray":
         query = query.filter(User.proxies.any(Proxy.type != ProxyTypes.SSH))
+
+    if group_id is not None:
+        if group_id == 0:
+            query = query.filter(User.group_id.is_(None))
+        else:
+            query = query.filter(User.group_id == group_id)
 
     if return_with_count:
         count = query.count()
@@ -419,6 +426,7 @@ def create_user(db: Session, user: UserCreate, admin: Admin = None) -> User:
         on_hold_timeout=(user.on_hold_timeout or None),
         auto_delete_in_days=user.auto_delete_in_days,
         xray_max_ip=(user.xray_max_ip or None),
+        group_id=(user.group_id if user.group_id and user.group_id > 0 else None),
         next_plan=NextPlan(
             data_limit=user.next_plan.data_limit,
             expire=user.next_plan.expire,
@@ -560,6 +568,9 @@ def update_user(db: Session, dbuser: User, modify: UserModify) -> User:
 
     if modify.xray_max_ip is not None:
         dbuser.xray_max_ip = modify.xray_max_ip or None
+
+    if modify.group_id is not None:
+        dbuser.group_id = modify.group_id if modify.group_id > 0 else None
 
     if modify.data_limit_reset_strategy is not None:
         dbuser.data_limit_reset_strategy = modify.data_limit_reset_strategy.value

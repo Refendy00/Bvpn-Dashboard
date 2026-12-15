@@ -6,6 +6,22 @@ import { getUsersPerPageLimitSize } from "utils/userPreferenceStorage";
 import { create } from "zustand";
 import { subscribeWithSelector } from "zustand/middleware";
 
+
+export type UserGroupItem = {
+  id: number;
+  name: string;
+  color: string;
+  description: string;
+  default_data_limit?: number | null;
+  default_expire_days?: number | null;
+  created_at?: string | null;
+  total_users: number;
+  active_users: number;
+  inactive_users: number;
+  used_traffic: number;
+  usernames: string[];
+};
+
 export type FilterType = {
   search?: string;
   limit?: number;
@@ -13,6 +29,7 @@ export type FilterType = {
   sort: string;
   status?: "active" | "disabled" | "limited" | "expired" | "on_hold";
   mode?: "xray" | "ssh";
+  group_id?: number | null;
 };
 export type ProtocolType = "vmess" | "vless" | "trojan" | "shadowsocks" | "ssh";
 
@@ -54,6 +71,10 @@ type DashboardStateType = {
   isShowingDomain: boolean;
   isShowingBackup: boolean;
   isShowingTelegram: boolean;
+  isShowingGroups: boolean;
+  isShowingAdmins: boolean;
+  groups: UserGroupItem[];
+  fetchGroups: () => Promise<void>;
   isResetingAllUsage: boolean;
   resetUsageUser: User | null;
   revokeSubscriptionUser: User | null;
@@ -84,13 +105,14 @@ type DashboardStateType = {
   resetDataUsage: (user: User) => Promise<void>;
   revokeSubscription: (user: User) => Promise<void>;
   quickRenewUser: (user: User, days: number) => Promise<void>;
-  openOnlyPage: (page: "users" | "ssh" | "xray" | "monitor" | "cf-workers" | "domain" | "nodes" | "nodes-usage" | "core" | "backup" | "telegram") => void;
+  openOnlyPage: (page: "users" | "ssh" | "xray" | "monitor" | "cf-workers" | "domain" | "nodes" | "nodes-usage" | "groups" | "admins" | "core" | "backup" | "telegram") => void;
 };
 
 const fetchUsers = (query: FilterType): Promise<User[]> => {
   const params: FilterType = { ...query };
   for (const key in params) {
-    if (!params[key as keyof FilterType]) delete params[key as keyof FilterType];
+    const v = params[key as keyof FilterType];
+    if (v === undefined || v === null || v === "") delete params[key as keyof FilterType];
   }
   useDashboard.setState({ loading: true });
   return fetch("/users", { query: params })
@@ -127,7 +149,9 @@ type DashboardPage =
   | "nodes-usage"
   | "core"
   | "backup"
-  | "telegram";
+  | "telegram"
+  | "groups"
+  | "admins";
 
 const VALID_PAGES = new Set<string>([
   "users",
@@ -141,6 +165,8 @@ const VALID_PAGES = new Set<string>([
   "core",
   "backup",
   "telegram",
+  "groups",
+  "admins",
 ]);
 
 const ACTIVE_PAGE_STORAGE_KEY = "bvpn-active-page";
@@ -195,6 +221,17 @@ export const useDashboard = create(
     isShowingDomain: initialDashboardPage === "domain",
     isShowingBackup: initialDashboardPage === "backup",
     isShowingTelegram: initialDashboardPage === "telegram",
+    isShowingGroups: initialDashboardPage === "groups",
+    isShowingAdmins: initialDashboardPage === "admins",
+    groups: [],
+    fetchGroups: async () => {
+      try {
+        const res = (await fetch("/groups")) as { groups?: UserGroupItem[] };
+        set({ groups: Array.isArray(res?.groups) ? res.groups : [] });
+      } catch {
+        // ignore
+      }
+    },
     resetUsageUser: null,
     revokeSubscriptionUser: null,
     filters: {
@@ -306,6 +343,8 @@ export const useDashboard = create(
         isEditingCore: page === "core",
         isShowingBackup: page === "backup",
         isShowingTelegram: page === "telegram",
+        isShowingGroups: page === "groups",
+        isShowingAdmins: page === "admins",
       });
     },
     setSubLink: (subscribeUrl) => {

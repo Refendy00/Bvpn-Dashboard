@@ -37,7 +37,7 @@ const setSearchField = debounce((search: string) => {
 }, 300);
 
 export const Filters: FC<FilterProps> = ({ ...props }) => {
-  const { loading, filters, onFilterChange, refetchUsers, onCreateUser } =
+  const { loading, filters, onFilterChange, refetchUsers, onCreateUser, groups } =
     useDashboard();
   const { t } = useTranslation();
   const [search, setSearch] = useState(filters.search || "");
@@ -78,6 +78,7 @@ export const Filters: FC<FilterProps> = ({ ...props }) => {
       direction={{ base: "column", md: "row" }}
       alignItems={{ base: "stretch", md: "center" }}
       justifyContent="space-between"
+      flexWrap="wrap"
       gap={3}
       w="full"
       {...props}
@@ -259,6 +260,73 @@ export const Filters: FC<FilterProps> = ({ ...props }) => {
           {t("createUser")}
         </Button>
       </HStack>
+      {groups.length > 0 && (
+        <Flex
+          w="full"
+          gap={1.5}
+          flexWrap="wrap"
+          alignItems="center"
+          order={3}
+          pt={0.5}
+        >
+          <Box
+            as="button"
+            type="button"
+            px={2.5}
+            h="28px"
+            borderRadius="full"
+            fontSize="11.5px"
+            fontWeight="600"
+            border="1px solid"
+            borderColor={filters.group_id === undefined || filters.group_id === null ? "#5865F2" : "#D5DAE6"}
+            bg={filters.group_id === undefined || filters.group_id === null ? "rgba(88, 101, 242, 0.14)" : "transparent"}
+            color={filters.group_id === undefined || filters.group_id === null ? "#5865F2" : "#64748B"}
+            _dark={{
+              borderColor: filters.group_id === undefined || filters.group_id === null ? "#5865F2" : "#32384A",
+              color: filters.group_id === undefined || filters.group_id === null ? "#A5B4FC" : "#94A3B8",
+            }}
+            onClick={() => onFilterChange({ ...filters, offset: 0, group_id: undefined })}
+          >
+            All Groups
+          </Box>
+          {groups.map((g) => {
+            const active = filters.group_id === g.id;
+            return (
+              <Box
+                key={g.id}
+                as="button"
+                type="button"
+                px={2.5}
+                h="28px"
+                borderRadius="full"
+                fontSize="11.5px"
+                fontWeight="600"
+                display="inline-flex"
+                alignItems="center"
+                gap={1.5}
+                border="1px solid"
+                borderColor={active ? g.color : "#D5DAE6"}
+                bg={active ? `${g.color}22` : "transparent"}
+                color={active ? g.color : "#4A5065"}
+                _dark={{
+                  borderColor: active ? g.color : "#32384A",
+                  color: active ? g.color : "#CBD5E1",
+                }}
+                onClick={() =>
+                  onFilterChange({
+                    ...filters,
+                    offset: 0,
+                    group_id: active ? undefined : g.id,
+                  })
+                }
+              >
+                <Box w="7px" h="7px" borderRadius="full" bg={g.color} />
+                <span>{g.name}</span>
+              </Box>
+            );
+          })}
+        </Flex>
+      )}
     </Flex>
   );
 };

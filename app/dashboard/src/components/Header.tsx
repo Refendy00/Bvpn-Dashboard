@@ -174,6 +174,8 @@ export const Header: FC<HeaderProps> = ({ onOpenMobileMenu }) => {
     isShowingXrayServer,
     isShowingMonitor,
     isShowingCFWorkers,
+    isShowingGroups,
+    isShowingAdmins,
     isShowingDomain,
     isEditingNodes,
     isShowingNodesUsage,
@@ -188,6 +190,8 @@ export const Header: FC<HeaderProps> = ({ onOpenMobileMenu }) => {
     if (isShowingXrayServer) return { section: "Servers", title: t("header.xrayServer") };
     if (isShowingMonitor) return { section: "Servers", title: "Monitor" };
     if (isShowingCFWorkers) return { section: "Servers", title: "CF Workers" };
+    if (isShowingGroups) return { section: "Main Menu", title: "Groups" };
+    if (isShowingAdmins) return { section: "System", title: "Admins" };
     if (isShowingDomain) return { section: isEn ? "Network" : "Jaringan", title: t("header.domain", { defaultValue: "Domain & SSL" }) };
     if (isEditingNodes) return { section: isEn ? "Network" : "Jaringan", title: t("header.nodeSettings") };
     if (isShowingNodesUsage) return { section: isEn ? "Network" : "Jaringan", title: t("header.nodesUsage") };
