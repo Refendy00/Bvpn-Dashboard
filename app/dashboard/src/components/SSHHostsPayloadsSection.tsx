@@ -38,6 +38,7 @@ type SSHPayloadPreset = {
   name: string;
   mode: string;
   bug_host: string;
+  proxy: string;
   port?: number | null;
   sni: string;
   payload: string;
@@ -47,7 +48,7 @@ type SSHPayloadPreset = {
 const DEFAULT_PAYLOAD =
   "GET / HTTP/1.1[crlf]Host: {HOST}[crlf]Upgrade: websocket[crlf][crlf]";
 
-const PAYLOAD_VARS = ["{HOST}", "{BUG}", "{SNI}", "{PORT}", "{USER}", "{PASS}"];
+const PAYLOAD_VARS = ["{HOST}", "{BUG}", "{PROXY}", "{SNI}", "{PORT}", "{USER}", "{PASS}"];
 
 const fieldInputProps = {
   size: "sm" as const,
@@ -92,6 +93,7 @@ export const SSHHostsPayloadsSection: FC = () => {
     name: "",
     mode: "WS TLS",
     bug_host: "",
+    proxy: "",
     port: "443",
     sni: "",
     payload: DEFAULT_PAYLOAD,
@@ -253,6 +255,7 @@ export const SSHHostsPayloadsSection: FC = () => {
       name: "",
       mode: "WS TLS",
       bug_host: "",
+    proxy: "",
       port: "443",
       sni: "",
       payload: DEFAULT_PAYLOAD,
@@ -266,6 +269,7 @@ export const SSHHostsPayloadsSection: FC = () => {
       name: p.name,
       mode: p.mode || "WS TLS",
       bug_host: p.bug_host || "",
+      proxy: p.proxy || "",
       port: p.port ? String(p.port) : "",
       sni: p.sni || "",
       payload: p.payload,
@@ -290,6 +294,7 @@ export const SSHHostsPayloadsSection: FC = () => {
         name: presetDraft.name.trim(),
         mode: presetDraft.mode || "WS TLS",
         bug_host: presetDraft.bug_host.trim() || null,
+        proxy: presetDraft.proxy.trim() || null,
         port: Number.isFinite(parsedPort) && parsedPort > 0 ? parsedPort : null,
         sni: presetDraft.sni.trim() || null,
         payload: presetDraft.payload.trim(),
@@ -684,6 +689,11 @@ export const SSHHostsPayloadsSection: FC = () => {
                           Bug: {p.bug_host}
                         </Text>
                       )}
+                      {p.proxy && (
+                        <Text fontFamily="mono" fontSize="11px" color="#687086" _dark={{ color: "#94A3B8" }}>
+                          Proxy: {p.proxy}
+                        </Text>
+                      )}
                       {p.sni && (
                         <Text fontFamily="mono" fontSize="11px" color="#687086" _dark={{ color: "#94A3B8" }}>
                           SNI: {p.sni}
@@ -832,6 +842,20 @@ export const SSHHostsPayloadsSection: FC = () => {
                       value={presetDraft.sni}
                       onChange={(e) =>
                         setPresetDraft((d) => ({ ...d, sni: e.target.value }))
+                      }
+                    />
+                  </Box>
+                  <Box>
+                    <Text fontSize="11px" fontWeight="600" mb={1} color="#687086">
+                      Proxy ({L("opsional", "optional")})
+                    </Text>
+                    <Input
+                      {...fieldInputProps}
+                      fontFamily="mono"
+                      placeholder="104.17.2.81:80 / proxy.host:8080"
+                      value={presetDraft.proxy}
+                      onChange={(e) =>
+                        setPresetDraft((d) => ({ ...d, proxy: e.target.value }))
                       }
                     />
                   </Box>

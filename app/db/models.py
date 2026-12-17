@@ -391,6 +391,7 @@ class SSHPayloadPreset(Base):
     name = Column(String(80), nullable=False)
     mode = Column(String(32), nullable=False, default="WS TLS")
     bug_host = Column(String(255), nullable=True)
+    proxy = Column(String(255), nullable=True)
     port = Column(Integer, nullable=True)
     sni = Column(String(255), nullable=True)
     payload = Column(String(2048), nullable=False)

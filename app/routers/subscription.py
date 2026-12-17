@@ -79,12 +79,14 @@ def _render_ssh_payloads_for_user(db: Session, user: UserResponse) -> list:
     rendered = []
     for r in rows:
         bug = (r.bug_host or "").strip()
+        proxy = (r.proxy or "").strip()
         sni = (r.sni or "").strip()
         port_str = str(r.port) if r.port else ""
         text = r.payload
         for key, val in (
             ("{HOST}", host_addr),
             ("{BUG}", bug or host_addr),
+            ("{PROXY}", proxy),
             ("{SNI}", sni or host_addr),
             ("{PORT}", port_str or "443"),
             ("{USER}", user.username),
@@ -97,6 +99,7 @@ def _render_ssh_payloads_for_user(db: Session, user: UserResponse) -> list:
                 "name": r.name,
                 "mode": r.mode or "WS TLS",
                 "bug_host": bug,
+                "proxy": proxy,
                 "port": r.port,
                 "sni": sni,
                 "host": host_addr,

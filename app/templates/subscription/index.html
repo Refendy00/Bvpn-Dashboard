@@ -1095,13 +1095,19 @@
         top.appendChild(tags);
         card.appendChild(top);
 
-        if (preset.bug_host || preset.sni) {
+        if (preset.bug_host || preset.proxy || preset.sni) {
           const metaRow = document.createElement('div');
           metaRow.className = 'payload-meta-row';
           if (preset.bug_host) {
             const pill = document.createElement('span');
             pill.className = 'payload-meta-pill';
             pill.innerHTML = '<strong>Bug / Server</strong> ' + preset.bug_host.replace(/</g, '&lt;');
+            metaRow.appendChild(pill);
+          }
+          if (preset.proxy) {
+            const pill = document.createElement('span');
+            pill.className = 'payload-meta-pill';
+            pill.innerHTML = '<strong>Proxy</strong> ' + preset.proxy.replace(/</g, '&lt;');
             metaRow.appendChild(pill);
           }
           if (preset.sni) {
@@ -1141,6 +1147,17 @@
             copyText(preset.bug_host, copyBugBtn, 'Copy Bug');
           });
           actions.appendChild(copyBugBtn);
+        }
+
+        if (preset.proxy) {
+          const copyProxyBtn = document.createElement('button');
+          copyProxyBtn.type = 'button';
+          copyProxyBtn.className = 'btn';
+          copyProxyBtn.innerHTML = COPY_ICON + '<span>Copy Proxy</span>';
+          copyProxyBtn.addEventListener('click', function () {
+            copyText(preset.proxy, copyProxyBtn, 'Copy Proxy');
+          });
+          actions.appendChild(copyProxyBtn);
         }
 
         if (preset.sni) {

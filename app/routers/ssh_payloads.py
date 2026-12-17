@@ -19,6 +19,7 @@ class SSHPayloadCreate(BaseModel):
     name: str = Field(..., min_length=1, max_length=80)
     mode: str = Field(default="WS TLS", max_length=32)
     bug_host: Optional[str] = Field(default=None, max_length=255)
+    proxy: Optional[str] = Field(default=None, max_length=255)
     port: Optional[int] = Field(default=None, ge=1, le=65535)
     sni: Optional[str] = Field(default=None, max_length=255)
     payload: str = Field(..., min_length=1, max_length=2048)
@@ -29,6 +30,7 @@ class SSHPayloadUpdate(BaseModel):
     name: Optional[str] = Field(default=None, min_length=1, max_length=80)
     mode: Optional[str] = Field(default=None, max_length=32)
     bug_host: Optional[str] = Field(default=None, max_length=255)
+    proxy: Optional[str] = Field(default=None, max_length=255)
     port: Optional[int] = Field(default=None, ge=0, le=65535)
     sni: Optional[str] = Field(default=None, max_length=255)
     payload: Optional[str] = Field(default=None, min_length=1, max_length=2048)
@@ -41,6 +43,7 @@ def _serialize(row: SSHPayloadPreset) -> Dict[str, Any]:
         "name": row.name,
         "mode": row.mode or "WS TLS",
         "bug_host": row.bug_host or "",
+        "proxy": row.proxy or "",
         "port": row.port,
         "sni": row.sni or "",
         "payload": row.payload,
@@ -75,6 +78,7 @@ def create_ssh_payload(
             name=name,
             mode=(body.mode or "WS TLS").strip() or "WS TLS",
             bug_host=(body.bug_host or "").strip() or None,
+            proxy=(body.proxy or "").strip() or None,
             port=body.port if body.port else None,
             sni=(body.sni or "").strip() or None,
             payload=payload,
@@ -110,6 +114,8 @@ def update_ssh_payload(
             row.mode = body.mode.strip() or "WS TLS"
         if body.bug_host is not None:
             row.bug_host = body.bug_host.strip() or None
+        if body.proxy is not None:
+            row.proxy = body.proxy.strip() or None
         if body.port is not None:
             row.port = body.port if body.port > 0 else None
         if body.sni is not None:
