@@ -382,3 +382,17 @@ class UserGroup(Base):
     default_max_ip = Column(Integer, nullable=True)
     created_at = Column(DateTime, default=datetime.utcnow)
     users = relationship("User", back_populates="group")
+
+
+class SSHPayloadPreset(Base):
+    __tablename__ = "ssh_payload_presets"
+
+    id = Column(Integer, primary_key=True, index=True)
+    name = Column(String(80), nullable=False)
+    mode = Column(String(32), nullable=False, default="WS TLS")
+    bug_host = Column(String(255), nullable=True)
+    port = Column(Integer, nullable=True)
+    sni = Column(String(255), nullable=True)
+    payload = Column(String(2048), nullable=False)
+    is_disabled = Column(Boolean, nullable=False, default=False)
+    created_at = Column(DateTime, default=datetime.utcnow)

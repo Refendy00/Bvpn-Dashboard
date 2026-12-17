@@ -488,6 +488,34 @@
       word-break: break-word;
     }
 
+    .payload-meta-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .payload-meta-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 8px;
+      background: var(--surface-inset);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--text-secondary);
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+    }
+
+    .payload-meta-pill strong {
+      color: var(--text);
+      font-family: 'Inter', sans-serif;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
     .config-actions {
       display: flex;
       align-items: center;
@@ -705,6 +733,7 @@
 
       <div class="configs-list" id="configsContainer"></div>
       <script id="sub-links-data" type="application/json">{{ user.links | tojson }}</script>
+      <script id="sub-ssh-payloads-data" type="application/json">{{ (ssh_payloads or []) | tojson }}</script>
     {% else %}
       <div class="card inactive-box">
         <strong>Account is currently {{ user.status.value.replace('_', ' ') }}.</strong>
@@ -997,6 +1026,132 @@
             openQrModal(info.raw, info.title, info.remark || 'Scan with your VPN client app');
           });
           actions.appendChild(qrBtn);
+        }
+
+        card.appendChild(actions);
+        container.appendChild(card);
+      });
+
+      // Render custom SSH Payload Preset cards (Option 1: separate card per preset)
+      const payloadsEl = document.getElementById('sub-ssh-payloads-data');
+      let sshPayloads = [];
+      try {
+        sshPayloads = payloadsEl ? JSON.parse(payloadsEl.textContent || '[]') : [];
+      } catch (e) {
+        sshPayloads = [];
+      }
+
+      const countEl = document.getElementById('configsCount');
+      if (countEl) {
+        countEl.textContent = String(links.length + sshPayloads.length);
+      }
+
+      sshPayloads.forEach((preset) => {
+        const card = document.createElement('article');
+        card.className = 'config-card';
+
+        const top = document.createElement('div');
+        top.className = 'config-top';
+
+        const titleWrap = document.createElement('div');
+        titleWrap.className = 'config-title-group';
+
+        const modeText = preset.mode || 'WS TLS';
+        const portText = preset.port ? ' — Port ' + preset.port : '';
+        const h3 = document.createElement('h3');
+        h3.className = 'config-title';
+        h3.textContent = 'SSH Payload ' + modeText + portText;
+        titleWrap.appendChild(h3);
+
+        if (preset.name) {
+          const rem = document.createElement('div');
+          rem.className = 'config-remark';
+          rem.textContent = preset.name;
+          titleWrap.appendChild(rem);
+        }
+
+        const tags = document.createElement('div');
+        tags.className = 'tag-row';
+        const isTls = /tls|ssl/i.test(modeText) && !/ntls/i.test(modeText);
+
+        const t1 = document.createElement('span');
+        t1.className = 'tag tag-proto';
+        t1.textContent = 'SSH · Payload';
+        tags.appendChild(t1);
+
+        const t2 = document.createElement('span');
+        t2.className = 'tag ' + (isTls ? 'tag-tls' : 'tag-ntls');
+        t2.textContent = modeText;
+        tags.appendChild(t2);
+
+        if (preset.port) {
+          const t3 = document.createElement('span');
+          t3.className = 'tag tag-port';
+          t3.textContent = 'Port ' + preset.port;
+          tags.appendChild(t3);
+        }
+
+        top.appendChild(titleWrap);
+        top.appendChild(tags);
+        card.appendChild(top);
+
+        if (preset.bug_host || preset.sni) {
+          const metaRow = document.createElement('div');
+          metaRow.className = 'payload-meta-row';
+          if (preset.bug_host) {
+            const pill = document.createElement('span');
+            pill.className = 'payload-meta-pill';
+            pill.innerHTML = '<strong>Bug / Server</strong> ' + preset.bug_host.replace(/</g, '&lt;');
+            metaRow.appendChild(pill);
+          }
+          if (preset.sni) {
+            const pill = document.createElement('span');
+            pill.className = 'payload-meta-pill';
+            pill.innerHTML = '<strong>SNI</strong> ' + preset.sni.replace(/</g, '&lt;');
+            metaRow.appendChild(pill);
+          }
+          card.appendChild(metaRow);
+        }
+
+        const ta = document.createElement('textarea');
+        ta.className = 'config-box config-textarea';
+        ta.readOnly = true;
+        ta.value = preset.payload || '';
+        ta.addEventListener('click', function () { this.select(); });
+        card.appendChild(ta);
+
+        const actions = document.createElement('div');
+        actions.className = 'config-actions';
+
+        const copyBtn = document.createElement('button');
+        copyBtn.type = 'button';
+        copyBtn.className = 'btn btn-primary';
+        copyBtn.innerHTML = COPY_ICON + '<span>Copy Payload</span>';
+        copyBtn.addEventListener('click', function () {
+          copyText(preset.payload || '', copyBtn, 'Copy Payload');
+        });
+        actions.appendChild(copyBtn);
+
+        if (preset.bug_host) {
+          const copyBugBtn = document.createElement('button');
+          copyBugBtn.type = 'button';
+          copyBugBtn.className = 'btn';
+          copyBugBtn.innerHTML = COPY_ICON + '<span>Copy Bug</span>';
+          copyBugBtn.addEventListener('click', function () {
+            copyText(preset.bug_host, copyBugBtn, 'Copy Bug');
+          });
+          actions.appendChild(copyBugBtn);
+        }
+
+        if (preset.sni) {
+          const copySniBtn = document.createElement('button');
+          copySniBtn.type = 'button';
+          copySniBtn.className = 'btn';
+          copySniBtn.innerHTML = COPY_ICON + '<span>Copy SNI</span>';
+          copySniBtn.addEventListener('click', function () {
+            copyText(preset.sni, copySniBtn, 'Copy SNI');
+          });
+          actions.appendChild(copySniBtn);
         }
 
         card.appendChild(actions);

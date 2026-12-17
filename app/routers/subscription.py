@@ -4,7 +4,10 @@ from distutils.version import LooseVersion
 from fastapi import APIRouter, Depends, Header, Path, Request, Response
 from fastapi.responses import HTMLResponse
 
+from app import xray
 from app.db import Session, crud, get_db
+from app.db.models import SSHPayloadPreset
+from app.utils.system import get_public_ip
 from app.dependencies import get_validated_sub, validate_dates
 from app.models.user import SubscriptionUserResponse, UserResponse
 from app.subscription.share import encode_title, generate_subscription
@@ -35,6 +38,74 @@ client_config = {
 router = APIRouter(tags=['Subscription'], prefix=f'/{XRAY_SUBSCRIPTION_PATH}')
 
 
+
+
+def _render_ssh_payloads_for_user(db: Session, user: UserResponse) -> list:
+    proxies = user.proxies or {}
+    ssh_proxy = None
+    for k, v in proxies.items():
+        if str(k).lower() == "ssh" or getattr(k, "value", "") == "ssh":
+            ssh_proxy = v
+            break
+    if not ssh_proxy:
+        return []
+
+    rows = (
+        db.query(SSHPayloadPreset)
+        .filter(SSHPayloadPreset.is_disabled.is_(False))
+        .order_by(SSHPayloadPreset.created_at.asc(), SSHPayloadPreset.id.asc())
+        .all()
+    )
+    if not rows:
+        return []
+
+    # Resolve primary SSH host address
+    host_addr = ""
+    ssh_hosts = xray.hosts.get("SSH") or []
+    for h in ssh_hosts:
+        addrs = h.get("address") or []
+        if addrs:
+            host_addr = str(addrs[0])
+            break
+    if not host_addr or host_addr == "{SERVER_IP}":
+        host_addr = get_public_ip() or ""
+
+    ssh_pass = ""
+    if isinstance(ssh_proxy, dict):
+        ssh_pass = str(ssh_proxy.get("password") or "")
+    else:
+        ssh_pass = str(getattr(ssh_proxy, "password", "") or "")
+
+    rendered = []
+    for r in rows:
+        bug = (r.bug_host or "").strip()
+        sni = (r.sni or "").strip()
+        port_str = str(r.port) if r.port else ""
+        text = r.payload
+        for key, val in (
+            ("{HOST}", host_addr),
+            ("{BUG}", bug or host_addr),
+            ("{SNI}", sni or host_addr),
+            ("{PORT}", port_str or "443"),
+            ("{USER}", user.username),
+            ("{PASS}", ssh_pass),
+        ):
+            text = text.replace(key, val)
+        rendered.append(
+            {
+                "id": r.id,
+                "name": r.name,
+                "mode": r.mode or "WS TLS",
+                "bug_host": bug,
+                "port": r.port,
+                "sni": sni,
+                "host": host_addr,
+                "payload": text,
+            }
+        )
+    return rendered
+
+
 def get_subscription_user_info(user: UserResponse) -> dict:
     """Retrieve user subscription information including upload, download, total data, and expiry."""
     return {
@@ -58,10 +129,11 @@ def user_subscription(
 
     accept_header = request.headers.get("Accept", "")
     if "text/html" in accept_header:
+        ssh_payloads = _render_ssh_payloads_for_user(db, user)
         return HTMLResponse(
             render_template(
                 SUBSCRIPTION_PAGE_TEMPLATE,
-                {"user": user}
+                {"user": user, "ssh_payloads": ssh_payloads}
             )
         )
 

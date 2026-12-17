@@ -34,6 +34,7 @@ import { useTranslation } from "react-i18next";
 import { fetch } from "service/http";
 import { formatBytes } from "utils/formatByte";
 import { MaterialIcon } from "./MaterialIcon";
+import { SSHHostsPayloadsSection } from "./SSHHostsPayloadsSection";
 
 type SSHSession = {
   id: number;
@@ -1103,6 +1104,9 @@ export const SSHServerDialog: FC = () => {
                 </Button>
               </Flex>
             </Box>
+
+            {/* SSH Hosts & Custom Payload Presets */}
+            <SSHHostsPayloadsSection />
           </VStack>
         )}
       </PagePanelBody>
