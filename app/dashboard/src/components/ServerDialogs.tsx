@@ -22,6 +22,7 @@ import {
   Select,
   SimpleGrid,
   Spinner,
+  Switch,
   Text,
   Textarea,
   VStack,
@@ -1504,6 +1505,41 @@ const HostEditorForm: FC<{
       </Box>
     </SimpleGrid>
 
+    <Flex
+      mt={3}
+      px={3}
+      py={2.5}
+      borderRadius="8px"
+      border="1px solid #D5DAE6"
+      bg="#FFFFFF"
+      _dark={{ bg: "#1B1F2A", borderColor: "#32384A" }}
+      align="center"
+      justify="space-between"
+      gap={3}
+    >
+      <Box>
+        <Text
+          fontSize="12px"
+          fontWeight="600"
+          color="#141824"
+          _dark={{ color: "#DFE2F1" }}
+        >
+          Allow Insecure
+        </Text>
+        <Text fontSize="11px" color="#687086" _dark={{ color: "#8F8FA0" }}>
+          Skip SSL/TLS certificate verification (recommended for inject / custom SNI)
+        </Text>
+      </Box>
+      <Switch
+        size="sm"
+        colorScheme="purple"
+        isChecked={Boolean(draft.allowinsecure)}
+        onChange={(e) =>
+          setDraft((d) => ({ ...d, allowinsecure: e.target.checked }))
+        }
+      />
+    </Flex>
+
     <Flex justify="flex-end" gap={2} mt={3}>
       <Button
         size="xs"
@@ -1607,7 +1643,7 @@ export const XrayServerDialog: FC = () => {
       security: src?.security || "inbound_default",
       alpn: existing?.alpn || "",
       fingerprint: existing?.fingerprint || "",
-      allowinsecure: existing?.allowinsecure ?? null,
+      allowinsecure: Boolean(existing?.allowinsecure),
       is_disabled: Boolean(src?.is_disabled),
       mux_enable: existing?.mux_enable ?? null,
       fragment_setting: existing?.fragment_setting ?? null,
@@ -1630,6 +1666,7 @@ export const XrayServerDialog: FC = () => {
       security: "inbound_default",
       alpn: "",
       fingerprint: "",
+      allowinsecure: false,
       is_disabled: false,
     });
   };
@@ -1669,6 +1706,7 @@ export const XrayServerDialog: FC = () => {
         alpn: hostDraft.alpn === "none" ? "" : hostDraft.alpn || "",
         fingerprint:
           hostDraft.fingerprint === "none" ? "" : hostDraft.fingerprint || "",
+        allowinsecure: Boolean(hostDraft.allowinsecure),
       };
       if (index === -1) {
         list.push(cleaned);
@@ -2567,6 +2605,11 @@ export const XrayServerDialog: FC = () => {
                                               {host.security}
                                               {host.path ? ` · ${host.path}` : ""}
                                               {host.sni ? ` · SNI ${host.sni}` : ""}
+                                              {allHosts[inbound.tag]?.[idx]?.allowinsecure ? (
+                                                <Text as="span" color="#D97706" _dark={{ color: "#FBBF24" }} fontWeight="600">
+                                                  {" · Allow Insecure"}
+                                                </Text>
+                                              ) : null}
                                             </Text>
                                           </Box>
 
